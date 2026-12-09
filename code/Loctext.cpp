@@ -63,16 +63,15 @@ void Loctext::ReadLoctext(char* data) {
 	loctextPtr = data;
 
 	try{
-		uint32_t MAGCHECK = 0;
-		memcpy(&MAGCHECK, loctextPtr, sizeof(int32_t));
+		char MAGCHECK[4];
+		strncpy(MAGCHECK, loctextPtr, 4);
 
 		int32_t isMagic = 0;
 
-		if (MAGCHECK == LOCTEXT_LBSL_MAGIC) {
+		if (strncmp(MAGCHECK, LOCTEXT_LBSL, 4) == 0) {
 			isMagic = 1;
 		}
-
-		if (MAGCHECK == LOCTEXT_LSBL_MAGIC) {
+		if (strncmp(MAGCHECK, LOCTEXT_LSBL, 4) == 0) {
 			isMagic = 1;
 		}
 
@@ -878,16 +877,15 @@ void LocTwo::ReadLoctext(char* data) {
 	loctextPtr = data;
 
 	try {
-		uint32_t MAGCHECK = 0;
-		memcpy(&MAGCHECK, loctextPtr, sizeof(int32_t));
+		char MAGCHECK[4];
+		strncpy(MAGCHECK, loctextPtr, 4);
 
 		int32_t isMagic = 0;
 
-		if (MAGCHECK == LOCTEXT_LSBTWO_MAGIC) {
+		if (strncmp(MAGCHECK, LOCTEXT_LBS2, 4) == 0) {
 			isMagic = 1;
 		}
-
-		if (MAGCHECK == LOCTEXT_LBSTWO_MAGIC) {
+		if (strncmp(MAGCHECK, LOCTEXT_LSB2, 4) == 0) {
 			isMagic = 1;
 		}
 
@@ -1846,6 +1844,41 @@ LoctextFile::~LoctextFile()
 			loc1File.ClearActiveData();
 		}
 	}
+}
+
+bool LoctextFile::IsValidLoctextFile(char* data) {
+	if (data == nullptr || sizeof(data) < 4) return false;
+
+	if (strncmp(data, "text", 4) == 0) {
+		return true;
+	}
+
+	if (strncmp(data, LOCTEXT_LSBL, 4) == 0) {
+		return true;
+	}
+
+	if (strncmp(data, LOCTEXT_LBSL, 4) == 0) {
+		return true;
+	}
+
+	if (strncmp(data, LOCTEXT_LSB2, 4) == 0) {
+		return true;
+	}
+
+	if (strncmp(data, LOCTEXT_LBS2, 4) == 0) {
+		return true;
+	}
+
+	char verCheck = 0;
+
+	memcpy(&verCheck, data + 1, 1);
+
+	if (verCheck == 3 || verCheck == 4 || verCheck == 8)
+	{
+		return true;
+	}
+
+	return false;
 }
 
 void LoctextFile::ParseLoctextData(char* data) {

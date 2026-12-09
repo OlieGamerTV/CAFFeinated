@@ -8,19 +8,9 @@
 
 const int HASFRAMES_FLAG = 0x4;
 
-// Code for this was taken and converted from https://github.com/NCDyson/RareView/blob/master/RareView/Texture.cs
-enum TEXTURE_FORMAT : int {
-	TEX_L8 = 2,
-	TEX_RGB565 = 0x44,
-	TEX_A8L8 = 0x4A,
-	TEX_XRGB4444 = 0x4F,
-	TEX_DXT1 = 0x52,
-	TEX_DXT3 = 0x53,
-	TEX_DXT5 = 0x54,
-	TEX_DXTN = 0x71,
-	TEX_ARGB8888 = 0x86
-};
+// Parts of code for this was taken and converted from https://github.com/NCDyson/RareView/blob/master/RareView/Texture.cs
 
+// The various texture formats supported by D3D9.
 enum _D3DFORMAT : uint32_t
 {
 	D3DFMT_LE_INDEX16 = 0,
@@ -86,69 +76,66 @@ enum _D3DFORMAT : uint32_t
 };
 
 static char* GetXenonTextureFormatName(int format) {
-	char* formatName = new char[12];
+	char* formatName = new char[24];
 
 	switch (format) {
 	case D3DFMT_L8:
 		strcpy(formatName, "L8");
 		break;
 	case D3DFMT_R6G5B5:
+	case D3DFMT_LIN_R6G5B5:
 		strcpy(formatName, "RGB565");
 		break;
-	case D3DFMT_LIN_R6G5B5:
-		strcpy(formatName, "Linear RGB565");
-		break;
 	case D3DFMT_A8L8:
+	case D3DFMT_LIN_A8L8:
 		strcpy(formatName, "A8L8");
 		break;
-	case D3DFMT_LIN_A8L8:
-		strcpy(formatName, "Linear A8L8");
-		break;
 	case D3DFMT_A4R4G4B4:
+	case D3DFMT_LIN_A4R4G4B4:
 		strcpy(formatName, "ARGB4444");
 		break;
-	case D3DFMT_LIN_A4R4G4B4:
-		strcpy(formatName, "Linear ARGB4444");
-		break;
 	case D3DFMT_DXT1:
+	case D3DFMT_LIN_DXT1:
 		strcpy(formatName, "DXT1");
 		break;
-	case D3DFMT_LIN_DXT1:
-		strcpy(formatName, "Linear DXT1");
-		break;
 	case D3DFMT_DXT3:
+	case D3DFMT_LIN_DXT3:
 		strcpy(formatName, "DXT3");
 		break;
-	case D3DFMT_LIN_DXT3:
-		strcpy(formatName, "Linear DXT3");
-		break;
 	case D3DFMT_DXT5:
+	case D3DFMT_LIN_DXT5:
 		strcpy(formatName, "DXT5");
 		break;
-	case D3DFMT_LIN_DXT5:
-		strcpy(formatName, "Linear DXT5");
-		break;
 	case D3DFMT_DXN:
+	case D3DFMT_LIN_DXN:
 		strcpy(formatName, "DXN");
 		break;
-	case D3DFMT_LIN_DXN:
-		strcpy(formatName, "Linear DXN");
+	case D3DFMT_CTX1:
+	case D3DFMT_LIN_CTX1:
+		strcpy(formatName, "CTX1");
 		break;
 	case D3DFMT_A8R8G8B8:
-		strcpy(formatName, "ARGB8888");
-		break;
 	case D3DFMT_LIN_A8R8G8B8:
-		strcpy(formatName, "Linear ARGB8888");
+		strcpy(formatName, "A8R8G8B8");
 		break;
 	case D3DFMT_A8B8G8R8:
-		strcpy(formatName, "ABGR8888");
-		break;
 	case D3DFMT_LIN_A8B8G8R8:
-		strcpy(formatName, "Linear ABGR8888");
+		strcpy(formatName, "A8B8G8R8");
+		break;
+	case D3DFMT_X8R8G8B8:
+	case D3DFMT_LIN_X8R8G8B8:
+		strcpy(formatName, "X8R8G8B8");
 		break;
 	default:
 		strcpy(formatName, "UNKNOWN");
 		break;
+	}
+
+	if (((format >> 16) & 0xFF) == 0) {
+		strcat(formatName, " (Linear)");
+	}
+	if (((format >> 16) & 0xFF) == 1) {
+		strcat(formatName, " (Non-Linear)");
 	}
 
 	return formatName;

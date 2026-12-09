@@ -4,14 +4,10 @@
 #include <stdint.h>
 #include "ReaderUtils.h"
 
-const uint32_t LOCTEXT_LSBTWO_MAGIC = 0x3242534C;
-const uint32_t LOCTEXT_LBSTWO_MAGIC = 0x3253424C;
-const char LOCTEXT_LSBL[5] = { 'L', 'S', 'B', 'L', '\0'};
-const char LOCTEXT_LBSL[5] = { 'L', 'B', 'S', 'L', '\0' };
-const char LOCTEXT_LSB2[5] = { 'L', 'S', 'B', '2', '\0' };
-const char LOCTEXT_LBS2[5] = { 'L', 'B', 'S', '2', '\0' };
-const uint32_t LOCTEXT_LSBL_MAGIC = 0x4C53424C;
-const uint32_t LOCTEXT_LBSL_MAGIC = 0x4C42534C;
+const char LOCTEXT_LSBL[5] = "LSBL";
+const char LOCTEXT_LBSL[5] = "LBSL";
+const char LOCTEXT_LSB2[5] = "LSB2";
+const char LOCTEXT_LBS2[5] = "LBS2";
 
 #pragma region Loctext Rev One
 struct LabelTableHeader {
@@ -556,6 +552,8 @@ public:
 	LocTurn10V8 locTurn10V8File;
 
 	CurrentLoctext currentlyLoadedLoctext = None;
+
+	static bool IsValidLoctextFile(char* data);
 
 	void ParseLoctextData(char* data);
 

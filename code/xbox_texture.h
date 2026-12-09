@@ -10,6 +10,8 @@ enum XboxTexFormat : int {
 	DXT3 = 0xE,
 	DXT5 = 0xF,
 	B8G8R8A8 = 0x12,
+	LIN_R4G4B4A4 = 0x1A,
+	LIN_R8G8B8A8 = 0x3A
 };
 
 static char* GetXboxTextureFormatName(int format) {
@@ -27,6 +29,15 @@ static char* GetXboxTextureFormatName(int format) {
 		break;
 	case XboxTexFormat::B8G8R8A8:
 		strcpy(formatName, "B8G8R8A8");
+		break;
+	case XboxTexFormat::LIN_R4G4B4A4:
+		strcpy(formatName, "R4G4B4A4 (Linear)");
+		break;
+	case XboxTexFormat::LIN_R8G8B8A8:
+		strcpy(formatName, "R8G8B8A8 (Linear)");
+		break;
+	default:
+		strcpy(formatName, "UNKNOWN");
 		break;
 	}
 

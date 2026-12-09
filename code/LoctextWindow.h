@@ -2,7 +2,11 @@
 #define __LOCTEXTWINDOW_H__
 
 //Loctext Editor
+
 void DisplayLoctextEditorBaseWindow();
+void DisplayLoctextEditorTopBar();
+void DisplayLoctextEditorContents();
+
 static void openLoadLoctextFile();
 
 struct LoctextWindowParams {
@@ -20,5 +24,6 @@ LoctextWindowParams* getLoctextWindowParams();
 void ClearWindowParams();
 void readExternalLoctextFile(char* data);
 void AssignLoctextFilename(char* filename);
+void ImportLoctextFromFile(char* filename);
 
 #endif

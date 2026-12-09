@@ -305,7 +305,7 @@ void GhoulBundle::writeToFile(const char* fileName) {
 	catch (std::exception e) {
 		char msgBug[1024] = { 0 };
 		sprintf(msgBug, "An error occured while trying to write the file. Error Message %s\n", e.what());
-		FireMessage(msgBug, ErrorType_Error);
+		FireMessage("Bad Data Write", msgBug, ErrorType_Error);
 	}
 
 	fflush(writeStrm);

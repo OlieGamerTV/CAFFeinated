@@ -2,11 +2,10 @@
 #include "AssetCommons.h"
 #include "CommonReader.h"
 #include "Bundle.h"
-#include "MessageHandle.h"
 
 bool BundleFile::ReadBundleFile(char* data) {
 	if (data == nullptr) {
-		FireMessage("The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
+		FireMessage("Bad Data Pointer", "The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
 		return false;
 	}
 
@@ -14,17 +13,17 @@ bool BundleFile::ReadBundleFile(char* data) {
 	memset(versionString, 0, 0x10);
 
 	if (memcpy(magic, data, 0x4) == nullptr) {
-		FireMessage("Error occured while trying to read the file.\n", ErrorType_Info);
+		FireMessage("Bad File Read", "Error occured while trying to read the file.\n", ErrorType_Info);
 		return false;
 	}
 
 	if (strncmp(magic, "CAFF", 4) != 0) { // If we don't find a "CAFF" magic immediately, then we already know we ain't in a valid file.
-		FireMessage("The file supplied is not a valid bundle file.\n", ErrorType_Info);
+		FireMessage("Not A Bundle File","The file supplied is not a valid bundle file.\n", ErrorType_Info);
 		return false;
 	}
 
 	if (memcpy(versionString, data + 4, 0x10) == nullptr) {
-		FireMessage("Error occured while trying to read the file.\n", ErrorType_Info);
+		FireMessage("Bad File Read", "Error occured while trying to read the file.\n", ErrorType_Info);
 		return false;
 	}
 
@@ -61,7 +60,7 @@ bool BundleFile::ReadBundleFile(char* data) {
 		return V40Bundle->readBundleFileV0040(data);
 	}
 
-	FireMessage("The file supplied is not a supported bundle file.\n", ErrorType_Info);
+	FireMessage("Unsupported Bundle File", "The file supplied is not a supported bundle file.\n", ErrorType_Info);
 	return false;
 }
 
@@ -104,7 +103,7 @@ SectionTable::~SectionTable() {
 
 bool BundleV40::readBundleHeaderV0040(char* data) {
 	if (data == nullptr) {
-		FireMessage("The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
+		FireMessage("Bad Data Pointer", "The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
 		return false;
 	}
 
@@ -189,7 +188,7 @@ bool BundleV40::readBundleHeaderV0040(char* data) {
 
 bool BundleV40::readBundleSectionFileV0040(char* data) {
 	if (data == nullptr) {
-		FireMessage("The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
+		FireMessage("Bad Data Pointer", "The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
 		return false;
 	}
 
@@ -392,7 +391,7 @@ bool BundleV40::readBundleFileV0040(char* data) {
 	int32_t end = SRC_ENDIANLITTLE;
 
 	if (data == nullptr) {
-		FireMessage("The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
+		FireMessage("Bad Data Pointer", "The data pointer passed in is null.\nThis normally shouldn't happen.\n", ErrorType_Warn);
 		return false;
 	}
 
@@ -456,7 +455,7 @@ bool BundleV40::readStandaloneBundleFile(char* fileName) {
 	return true;
 }
 
-char* BundleV40::getFileData(char* fileName, int32_t fileInfoIdx) {
+char* BundleV40::getFileData(int32_t fileInfoIdx) {
 	if (bundleData == nullptr) {
 		printf("Error occured while trying to open the file.\n");
 		return NULL;
@@ -1213,67 +1212,7 @@ bool BundleV31::readBundleFileV0031(char* data) {
 	printf("The bundle file provided is indeed the January 28th, 2005 version of the bundle format.\n");
 
 	try {
-		printf("CAFF Header - {\n");
-		// Now we read the important information.
-
-		memcpy(&header.headerHash, data + 0x14 + offset, sizeof(int32_t));
-		memcpy(&header.numAssets, data + 0x18 + offset, sizeof(int32_t));
-		memcpy(&header.numSections, data + 0x1C + offset, sizeof(int32_t));
-		memcpy(&header.numByteswapGroups, data + 0x20 + offset, sizeof(int32_t));
-		memcpy(&header.numByteswaps, data + 0x24 + offset, sizeof(int32_t));
-		memcpy(&header.numRelocationGroups, data + 0x28 + offset, sizeof(int32_t));
-		memcpy(&header.numRelocations, data + 0x2C + offset, sizeof(int32_t));
-		memcpy(&header.numPoolItems, data + 0x30 + offset, sizeof(int32_t));
-		memcpy(&header.tableSectionOffset, data + 0x34 + offset, sizeof(int32_t));
-
-		memcpy(&header.headerSize, data + 0x38 + offset, sizeof(int32_t));
-
-		memcpy(&header.byteswapFlags, data + 0x3C + offset, sizeof(int8_t));
-		memcpy(&header.numSectionTypes, data + 0x3D + offset, sizeof(int8_t));
-		memcpy(&header.compression, data + 0x3E + offset, sizeof(int8_t));
-		memcpy(&header.numPools, data + 0x3F + offset, sizeof(int8_t));
-
-		if (header.byteswapFlags == 1) {
-			header.headerHash = flipEndian(header.headerHash); // Flip from big endian to little endian.
-			header.headerSize = flipEndian(header.headerSize); // Flip from big endian to little endian.
-
-			header.numAssets = flipEndian(header.numAssets); // Flip from big endian to little endian.
-			header.numSections = flipEndian(header.numSections); // Flip from big endian to little endian.
-			header.numByteswapGroups = flipEndian(header.numByteswapGroups); // Flip from big endian to little endian.
-			header.numByteswaps = flipEndian(header.numByteswaps); // Flip from big endian to little endian.
-			header.numRelocationGroups = flipEndian(header.numRelocationGroups); // Flip from big endian to little endian.
-			header.numRelocations = flipEndian(header.numRelocations); // Flip from big endian to little endian.
-			header.numPoolItems = flipEndian(header.numPoolItems); // Flip from big endian to little endian.
-			header.tableSectionOffset = flipEndian(header.tableSectionOffset); // Flip from big endian to little endian.
-		}
-
-		printf("\tCRC - %08X\n", header.headerHash);
-		printf("}\n");
-
-		int32_t position = 0x40;
-		for (int32_t i = 0; i < header.numSectionTypes; i++) {
-			memcpy_s(sectionEntries[i].sectionType, 11, data + position, 11);
-			memcpy(&sectionEntries[i].alignment, data + position + 0xB, sizeof(int8_t));
-			memcpy(&sectionEntries[i].poolSection, data + position + 0xC, sizeof(int32_t));
-			memcpy(&sectionEntries[i].size, data + position + 0x10, sizeof(int32_t));
-			memcpy(&sectionEntries[i].base, data + position + 0x14, sizeof(int32_t));
-			memcpy(&sectionEntries[i].offset, data + position + 0x18, sizeof(int32_t));
-			memcpy(&sectionEntries[i].overlap, data + position + 0x1C, sizeof(int32_t));
-			memcpy(&sectionEntries[i].loadSize, data + position + 0x20, sizeof(int32_t));
-			memcpy(&sectionEntries[i].compressedSize, data + position + 0x24, sizeof(int32_t));
-
-			if (header.byteswapFlags == 1) {
-				sectionEntries[i].poolSection = flipEndian(sectionEntries[i].poolSection); // Flip from big endian to little endian.
-				sectionEntries[i].size = flipEndian(sectionEntries[i].size); // Flip from big endian to little endian.
-				sectionEntries[i].base = flipEndian(sectionEntries[i].base); // Flip from big endian to little endian.
-				sectionEntries[i].offset = flipEndian(sectionEntries[i].offset); // Flip from big endian to little endian.
-				sectionEntries[i].overlap = flipEndian(sectionEntries[i].overlap); // Flip from big endian to little endian.
-				sectionEntries[i].loadSize = flipEndian(sectionEntries[i].loadSize); // Flip from big endian to little endian.
-				sectionEntries[i].compressedSize = flipEndian(sectionEntries[i].compressedSize); // Flip from big endian to little endian.
-			}
-
-			position += 0x28;
-		}
+		if (!ReadBundleFileV0031Header()) return false;
 
 		// Run through the file info table next.
 		char* dataSect = getSectionData(0);
@@ -1365,6 +1304,82 @@ bool BundleV31::readBundleFileV0031(char* data) {
 		printf("V31 Bundle Finished Reading.\n");
 	}
 	catch (int32_t ex) {
+	}
+
+	return true;
+}
+
+bool BundleV31::ReadBundleFileV0031Header() {
+	if (bundleData == nullptr) {
+		printf("Passed data array is null.\n");
+		return false;
+	}
+
+	try {
+		printf("CAFF Header - {\n");
+		// Now we read the important information.
+
+		memcpy(&header.headerHash, bundleData + 0x14, sizeof(int32_t));
+		memcpy(&header.numAssets, bundleData + 0x18, sizeof(int32_t));
+		memcpy(&header.numSections, bundleData + 0x1C, sizeof(int32_t));
+		memcpy(&header.numByteswapGroups, bundleData + 0x20, sizeof(int32_t));
+		memcpy(&header.numByteswaps, bundleData + 0x24, sizeof(int32_t));
+		memcpy(&header.numRelocationGroups, bundleData + 0x28, sizeof(int32_t));
+		memcpy(&header.numRelocations, bundleData + 0x2C, sizeof(int32_t));
+		memcpy(&header.numPoolItems, bundleData + 0x30, sizeof(int32_t));
+		memcpy(&header.tableSectionOffset, bundleData + 0x34, sizeof(int32_t));
+
+		memcpy(&header.headerSize, bundleData + 0x38, sizeof(int32_t));
+
+		memcpy(&header.byteswapFlags, bundleData + 0x3C, sizeof(int8_t));
+		memcpy(&header.numSectionTypes, bundleData + 0x3D, sizeof(int8_t));
+		memcpy(&header.compression, bundleData + 0x3E, sizeof(int8_t));
+		memcpy(&header.numPools, bundleData + 0x3F, sizeof(int8_t));
+
+		if (header.byteswapFlags == 1) {
+			header.headerHash = flipEndian(header.headerHash); // Flip from big endian to little endian.
+			header.headerSize = flipEndian(header.headerSize); // Flip from big endian to little endian.
+
+			header.numAssets = flipEndian(header.numAssets); // Flip from big endian to little endian.
+			header.numSections = flipEndian(header.numSections); // Flip from big endian to little endian.
+			header.numByteswapGroups = flipEndian(header.numByteswapGroups); // Flip from big endian to little endian.
+			header.numByteswaps = flipEndian(header.numByteswaps); // Flip from big endian to little endian.
+			header.numRelocationGroups = flipEndian(header.numRelocationGroups); // Flip from big endian to little endian.
+			header.numRelocations = flipEndian(header.numRelocations); // Flip from big endian to little endian.
+			header.numPoolItems = flipEndian(header.numPoolItems); // Flip from big endian to little endian.
+			header.tableSectionOffset = flipEndian(header.tableSectionOffset); // Flip from big endian to little endian.
+		}
+
+		printf("\tCRC - %08X\n", header.headerHash);
+		printf("}\n");
+
+		int32_t position = 0x40;
+		for (int32_t i = 0; i < header.numSectionTypes; i++) {
+			memcpy_s(sectionEntries[i].sectionType, 11, bundleData + position, 11);
+			memcpy(&sectionEntries[i].alignment, bundleData + position + 0xB, sizeof(int8_t));
+			memcpy(&sectionEntries[i].poolSection, bundleData + position + 0xC, sizeof(int32_t));
+			memcpy(&sectionEntries[i].size, bundleData + position + 0x10, sizeof(int32_t));
+			memcpy(&sectionEntries[i].base, bundleData + position + 0x14, sizeof(int32_t));
+			memcpy(&sectionEntries[i].offset, bundleData + position + 0x18, sizeof(int32_t));
+			memcpy(&sectionEntries[i].overlap, bundleData + position + 0x1C, sizeof(int32_t));
+			memcpy(&sectionEntries[i].loadSize, bundleData + position + 0x20, sizeof(int32_t));
+			memcpy(&sectionEntries[i].compressedSize, bundleData + position + 0x24, sizeof(int32_t));
+
+			if (header.byteswapFlags == 1) {
+				sectionEntries[i].poolSection = flipEndian(sectionEntries[i].poolSection); // Flip from big endian to little endian.
+				sectionEntries[i].size = flipEndian(sectionEntries[i].size); // Flip from big endian to little endian.
+				sectionEntries[i].base = flipEndian(sectionEntries[i].base); // Flip from big endian to little endian.
+				sectionEntries[i].offset = flipEndian(sectionEntries[i].offset); // Flip from big endian to little endian.
+				sectionEntries[i].overlap = flipEndian(sectionEntries[i].overlap); // Flip from big endian to little endian.
+				sectionEntries[i].loadSize = flipEndian(sectionEntries[i].loadSize); // Flip from big endian to little endian.
+				sectionEntries[i].compressedSize = flipEndian(sectionEntries[i].compressedSize); // Flip from big endian to little endian.
+			}
+
+			position += 0x28;
+		}
+	}
+	catch (std::exception ex) {
+		PrintMessage(ex.what(), ErrorType_Error);
 	}
 
 	return true;
@@ -1486,7 +1501,7 @@ char* BundleV31::getFileData(char* fileName, int32_t fileInfoIdx) {
 
 bool BundleV26::readBundleFileV0026(char* data) {
 	if (data == nullptr) {
-		printf("Passed data array is null.\n");
+		PrintMessage("Passed data array is null.\n", ErrorType_Error);
 		return false;
 	}
 
@@ -1494,38 +1509,37 @@ bool BundleV26::readBundleFileV0026(char* data) {
 
 	bundleData = data;
 
-	int32_t offset = 0;
 	bool isValidVersion = false;
 
 	if (memcpy(header.versionString, data + 4, 0x10) == nullptr) {
-		printf("Error occured while trying to read the file.\n");
+		PrintMessage("Error occured while trying to read the file.\n", ErrorType_Error);
 		return false;
 	}
 
-	if (!strncmp(header.versionString, BUNDLEV26_VER, 16)) {
-		printf("The given file is not a valid or is a bundle file with a different version.\n");
+	if (strncmp(header.versionString, BUNDLEV26_VER, 16)) {
+		PrintMessage("The given file is not a valid or is a bundle file with a different version.\n", ErrorType_Warn);
 		return false;
 	}
 
-	printf("The bundle file provided is indeed the September 24, 2003 version of the bundle format.\n");
+	PrintMessage("The bundle file provided is indeed the September 24, 2003 version of the bundle format.\n");
 
 	try {
 		// Now we read the important information.
 
-		memcpy(&header.numOfFiles, data + 0x14 + offset, sizeof(int32_t));
-		memcpy(&header.numOfFileEntries, data + 0x18 + offset, sizeof(int32_t));
-		memcpy(&header.unk3, data + 0x1C + offset, sizeof(int32_t));
-		memcpy(&header.unk4, data + 0x20 + offset, sizeof(int32_t));
-		memcpy(&header.unk5, data + 0x24 + offset, sizeof(int32_t));
-		memcpy(&header.unk6, data + 0x28 + offset, sizeof(int32_t));
-		memcpy(&header.fileInfoTableOffset, data + 0x2C + offset, sizeof(int32_t));
+		memcpy(&header.numOfFiles, data + 0x14, sizeof(int32_t));
+		memcpy(&header.numOfFileEntries, data + 0x18, sizeof(int32_t));
+		memcpy(&header.unk3, data + 0x1C, sizeof(int32_t));
+		memcpy(&header.unk4, data + 0x20, sizeof(int32_t));
+		memcpy(&header.unk5, data + 0x24, sizeof(int32_t));
+		memcpy(&header.unk6, data + 0x28, sizeof(int32_t));
+		memcpy(&header.fileInfoTableOffset, data + 0x2C, sizeof(int32_t));
 
-		memcpy(&header.headerSize, data + 0x30 + offset, sizeof(int32_t));
+		memcpy(&header.headerSize, data + 0x30, sizeof(int32_t));
 
-		memcpy(&header.unk8, data + 0x34 + offset, sizeof(char));
-		memcpy(&header.numSectionTypes, data + 0x35 + offset, sizeof(char));
-		memcpy(&header.compression, data + 0x36 + offset, sizeof(char));
-		memcpy(&header.unk9, data + 0x37 + offset, sizeof(char));
+		memcpy(&header.unk8, data + 0x34, sizeof(char));
+		memcpy(&header.numSectionTypes, data + 0x35, sizeof(char));
+		memcpy(&header.compression, data + 0x36, sizeof(char));
+		memcpy(&header.unk9, data + 0x37, sizeof(char));
 
 		int32_t position = 0x38;
 		for (int32_t i = 0; i < header.numSectionTypes; i++) {
@@ -1560,7 +1574,7 @@ bool BundleV26::readBundleFileV0026(char* data) {
 				fileInfoTable.debugTable.fileNames[i] = new char[length + 1]();
 				strcpy_s(fileInfoTable.debugTable.fileNames[i], length + 1, dataSect + strTablePos + fileInfoTable.debugTable.stringTableOffsets[i]);
 
-				printf("FILE %d - %s\n", i, fileInfoTable.debugTable.fileNames[i]);
+				PrintMessageF("FILE %d - %s\n", ErrorType_Info, i, fileInfoTable.debugTable.fileNames[i]);
 			}
 		}
 
@@ -1573,7 +1587,7 @@ bool BundleV26::readBundleFileV0026(char* data) {
 			memcpy(&fileInfoTable.fileInfoEntries[i].sectionType, dataSect + offsToTable + (0xE * i) + 0xC, sizeof(char));
 			memcpy(&fileInfoTable.fileInfoEntries[i].startAlignment, dataSect + offsToTable + (0xE * i) + 0xD, sizeof(char));
 
-			printf("FILE INFO %u [%u %u %u %u]\n", fileInfoTable.fileInfoEntries[i].asset, fileInfoTable.fileInfoEntries[i].start, fileInfoTable.fileInfoEntries[i].size, fileInfoTable.fileInfoEntries[i].sectionType, fileInfoTable.fileInfoEntries[i].startAlignment);
+			PrintMessageF("FILE INFO %u [%u %u %u %u]\n", ErrorType_Info, fileInfoTable.fileInfoEntries[i].asset, fileInfoTable.fileInfoEntries[i].start, fileInfoTable.fileInfoEntries[i].size, fileInfoTable.fileInfoEntries[i].sectionType, fileInfoTable.fileInfoEntries[i].startAlignment);
 		}
 
 		char* base = new char[0x20];
@@ -1606,13 +1620,13 @@ bool BundleV26::readBundleFileV0026(char* data) {
 			}
 		}
 
-		printf("%s\n", base);
+		PrintMessageF("%s\n", ErrorType_Info, base);
 
 		delete[] base;
 		delete[] dataSect;
 
 		isReady = true;
-		printf("V26 Bundle Finished Reading.\n");
+		PrintMessage("V26 Bundle Finished Reading.\n");
 	}
 	catch (int32_t ex) {
 	}
@@ -1717,4 +1731,62 @@ char* BundleV26::getFileData(char* fileName, int32_t fileInfoIdx) {
 	printf("Bundle::getFileData() - File Data for entry %d successfully obtained.\n", fileInfoIdx);
 
 	return sect;
+}
+
+namespace BundleSupport {
+	bool IsValidBundleHeader(char* fileData) {
+		if (fileData == nullptr) {
+			PrintMessage("The data provided is null.", ErrorType_Warn);
+			return false;
+		}
+
+		if (strlen(fileData) < 17) {// The total size of arrays that make up the magic and versionString add up to 20 bytes.
+			PrintMessageF("The string length of the data obtained is too small. Expected 17 or greater, got %d with %s.\n", ErrorType_Warn, sizeof(fileData), fileData);
+			return false;
+		}
+
+		if (fileData[0] == 'C' && fileData[1] == 'A' && fileData[2] == 'F' && fileData[3] == 'F') {
+			char version[16] = { 0 };
+			memset(version, 0, 16);
+			strncpy(version, fileData + 4, 16);
+
+			if (strncmp(version, BUNDLEV26_VER, 16) == 0) return true;
+			if (strncmp(version, BUNDLEV31_VER, 16) == 0) return true;
+			if (strncmp(version, BUNDLEV36_VER, 16) == 0) return true;
+			if (strncmp(version, BUNDLEV40_VER, 16) == 0) return true;
+
+			FireMessageF("Unrecognised CAFF", "A CAFF header was found but the version %s is not recognised.", ErrorType_Info, version);
+		}
+
+		PrintMessage("The file provided is not a bundle file.", ErrorType_Info);
+		return false;
+	}
+
+	int GetVersionFromBundleHeader(char* fileData) {
+		if (fileData == nullptr) {
+			PrintMessage("The data provided is null.", ErrorType_Warn);
+			return SupportedFileType::NONE;;
+		}
+
+		if (strlen(fileData) < 17) {// The total size of arrays that make up the magic and versionString add up to 20 bytes.
+			PrintMessage("The size of the data obtained is too small.", ErrorType_Warn);
+			return SupportedFileType::NONE;
+		}
+
+		if (fileData[0] == 'C' && fileData[1] == 'A' && fileData[2] == 'F' && fileData[3] == 'F') {
+			char version[16] = { 0 };
+			memset(version, 0, 16);
+			strncpy(version, fileData + 4, 16);
+
+			if (strncmp(version, BUNDLEV26_VER, 16) == 0) return SupportedFileType::BUNDLEV26;
+			if (strncmp(version, BUNDLEV31_VER, 16) == 0) return SupportedFileType::BUNDLEV31;
+			if (strncmp(version, BUNDLEV36_VER, 16) == 0) return SupportedFileType::BUNDLEV36;
+			if (strncmp(version, BUNDLEV40_VER, 16) == 0) return SupportedFileType::BUNDLEV40;
+
+			FireMessageF("Unrecognised CAFF", "A CAFF header was found but the version %s is not recognised.", ErrorType_Info, version);
+		}
+
+		PrintMessage("The file provided is not a bundle file.", ErrorType_Info);
+		return SupportedFileType::NONE;
+	}
 }

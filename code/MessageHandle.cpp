@@ -14,10 +14,18 @@
 
 ErrorPrompt errorPromptParams;
 
-void FireMessageF(const char* message, ErrorType severity, ...) {
+/// <summary>
+/// Functions like printf, but it only runs if the debug flag is active.
+/// </summary>
+/// <param name="format">The format of the message</param>
+/// <param name="severity">The severity of the message.</param>
+/// <param name="">Additional parameters are for the format.</param>
+void PrintMessageF(const char* format, ErrorType severity, ...) {
+#ifdef _DEBUG
+	if (format[0] != '\0') return;
 	int count = 0;
 	char cset[] = "%%";
-	const char* pch = strpbrk(message, cset);
+	const char* pch = strpbrk(format, cset);
 	while (pch != NULL) {
 		count++;
 		pch = strpbrk(pch + 1, cset);
@@ -27,15 +35,60 @@ void FireMessageF(const char* message, ErrorType severity, ...) {
 	va_start(ap, count);
 
 	char buffer[1024] = { 0 };
-	vsnprintf(buffer, 1024, message, ap);
+	vsnprintf(buffer, 1024, format, ap);
 
-	FireMessage(buffer, severity);
+	PrintMessage(buffer, severity);
+
+	va_end(ap);
+#endif
+}
+
+/// <summary>
+/// Functions like printf, but there's no formatting.
+/// </summary>
+/// <param name="message">The message.</param>
+/// <param name="severity">The severity of the message.</param>
+void PrintMessage(const char* message, ErrorType severity) {
+#ifdef _DEBUG
+	if (message[0] == '\0') return;
+	printf(message);
+
+#if _WIN32
+	if (IsDebuggerPresent() && (severity == ErrorType_Error || severity == ErrorType_Critical)) {
+		DebugBreak();
+	}
+#endif
+#endif
+}
+
+void FireMessageF(const char* title, const char* format, ErrorType severity, ...) {
+	int count = 0;
+	char cset[] = "%%";
+	const char* pch = strpbrk(format, cset);
+	while (pch != NULL) {
+		count++;
+		pch = strpbrk(pch + 1, cset);
+	}
+
+	va_list ap;
+	va_start(ap, count);
+
+	char buffer[1024] = { 0 };
+	vsnprintf(buffer, 1024, format, ap);
+
+	FireMessage(title, buffer, severity);
 
 	va_end(ap);
 }
 
-void FireMessage(const char* message, ErrorType severity) {
+void FireMessage(const char* title, const char* message, ErrorType severity) {
 	ImGui::DebugLog("FIREMESSAGE - %s\n", message);
+
+#if _WIN32
+	if (IsDebuggerPresent() && (severity == ErrorType_Warn || severity == ErrorType_Error || severity == ErrorType_Critical)) {
+		DebugBreak();
+	}
+#endif
 
 	errorPromptParams.promptEntries.emplace_back();
 
@@ -76,20 +129,30 @@ void FireMessage(const char* message, ErrorType severity) {
 	}
 #endif
 
+	strcpy(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, title);
+
 	if (severity == ErrorType_Info) {
-		strcpy(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, "Informational Message");
+		if (strlen(title) + strlen(" (Info)") + 2 < 1024) {
+			strcat(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, " (Info)");
+		}
 	}
 
 	if (severity == ErrorType_Warn) {
-		strcpy(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, "Warning Message");
+		if (strlen(title) + strlen(" (Warn)") + 2 < 1024) {
+			strcat(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, " (Warn)");
+		}
 	}
 
 	if (severity == ErrorType_Error) {
-		strcpy(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, "Error Message");
+		if (strlen(title) + strlen(" (Error)") + 2 < 1024) {
+			strcat(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, " (Error)");
+		}
 	}
 
 	if (severity == ErrorType_Critical) {
-		strcpy(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, "Critical Message");
+		if (strlen(title) + strlen(" (CRITICAL)") + 2 < 1024) {
+			strcat(errorPromptParams.promptEntries[errorPromptParams.promptsActive].title, " (CRITICAL)");
+		}
 	}
 
 	errorPromptParams.promptsActive++;
@@ -114,6 +177,7 @@ void DisplayMessageWindow() {
 
 	for (int i = 0; i < errorPromptParams.promptsActive; i++) {
 		bool isOpen = true;
+		ImGui::PushID(i);
 		if (ImGui::Begin(errorPromptParams.promptEntries[i].title, &isOpen, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize)) {
 			ImGui::Text(errorPromptParams.promptEntries[i].message);
 			ImGui::Spacing();
@@ -123,6 +187,7 @@ void DisplayMessageWindow() {
 			}
 			ImGui::End();
 		}
+		ImGui::PopID();
 	}
 }
 

@@ -65,7 +65,7 @@ bool DBBundle::readStandaloneDbBundleFiles(char* filePath) {
 	isReady = false;
 
 	if (!std::filesystem::is_directory(filePath)) {
-		FireMessage("A non-directory was passed in.", ErrorType_Error);
+		FireMessage("Bad Directory", "A non-directory was passed in.", ErrorType_Error);
 		return false;
 	}
 
@@ -86,19 +86,19 @@ bool DBBundle::readStandaloneDbBundleFiles(char* filePath) {
 	if (!std::filesystem::exists(indexFilePath)) {
 		sprintf(indexFilePath, "%s\\db_index.bin", filePath); // If "db_index.txt" doesn't exist, check instead for "db_index.bin", which is what Trouble in Paradise uses.
 		if (!std::filesystem::exists(indexFilePath)) {
-			FireMessage("The file \"db_index.txt\" / \"db_index.bin\" could not be found in this directory.", ErrorType_Error);
+			FireMessage("File Not Found","The file \"db_index.txt\" / \"db_index.bin\" could not be found in this directory.", ErrorType_Error);
 			return false;
 		}
 		else isTiPIndexFile = true;
 	}
 
 	if (!std::filesystem::exists(hashFilePath)) {
-		FireMessage("The file \"debug_hash.bin\" could not be found in this directory.", ErrorType_Error);
+		FireMessage("File Not Found", "The file \"debug_hash.bin\" could not be found in this directory.", ErrorType_Error);
 		return false;
 	}
 
 	if (!std::filesystem::exists(packFilePath)) {
-		FireMessage("The file \"debug_pack.bin\" could not be found in this directory.", ErrorType_Error);
+		FireMessage("File Not Found", "The file \"debug_pack.bin\" could not be found in this directory.", ErrorType_Error);
 		return false;
 	}
 
@@ -106,14 +106,14 @@ bool DBBundle::readStandaloneDbBundleFiles(char* filePath) {
 
 	if (idxFile == 0) {
 		
-		FireMessageF("%s - db_index does not exist in this directory.\n", ErrorType_Error, __func__);
+		FireMessageF("File Not Found", "%s - db_index does not exist in this directory.\n", ErrorType_Error, __func__);
 		return false;
 	}
 
 	FILE* hashFile = fopen(hashFilePath, "rb");
 
 	if (hashFile == 0) {
-		FireMessageF("%s - debug_hash does not exist in this directory.\n", ErrorType_Error, __func__);
+		FireMessageF("File Not Found", "%s - debug_hash does not exist in this directory.\n", ErrorType_Error, __func__);
 		fclose(idxFile);
 		fclose(hashFile);
 		hasErrored = true;

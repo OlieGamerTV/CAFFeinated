@@ -5,6 +5,7 @@
 #pragma once
 #endif
 
+#include "MessageHandle.h"
 #include <vector>
 
 static const int32_t PADDINGSIZE_TEXTUREGPU = 0x1000;
@@ -29,7 +30,9 @@ enum SupportedFileType : int32_t {
 	PINATA_DBBUNDLE,
 	PINATA_PKG,
 	RR_RPK,
-	FOLDER_GROUP
+	FOLDER_GROUP,
+
+	LOCTEXT
 };
 
 struct RelocaionGroupEntry
@@ -288,7 +291,7 @@ public:
 	void getArrayOfData();
 
 	// Allocates and returns the target file data.
-	char* getFileData(char* fileName, int32_t fileInfoIdx);
+	char* getFileData(int32_t fileInfoIdx);
 
 	bool isTextureGpuSection(int32_t sectId) {
 		if (strcmp(sectionTable.sectionLabels[sectId].label, ".texturegpu") == 0) {
@@ -397,11 +400,11 @@ public:
 			char* label = sectionTable.fileLabelTable.fileLabels[i];
 
 			if (strcmp(label, symbol) == 0) {
-				printf("Target symbol %s was found in the bundle at index %d.\n", symbol, i);
+				PrintMessageF("Target symbol %s was found in the bundle at index %d.\n", ErrorType_Warn, symbol, i);
 				return i;
 			}
 		}
-		printf("Target symbol %s was not found in the bundle\n", symbol);
+		PrintMessageF("Target symbol %s was not found in the bundle\n", ErrorType_Warn, symbol);
 		return -1;
 	}
 
@@ -410,11 +413,11 @@ public:
 
 		for (int32_t i = 0; i < header.numSections; i++) {
 			if (sectionTable.fileInfos[i].asset == fileIdx && sectionTable.fileInfos[i].sectionType == section) {
-				//printf("Target IDX %d was found in the bundle at index %d.\n", fileIdx, i);
+				PrintMessageF("Target IDX %d was found in the bundle at index %d.\n", ErrorType_Warn, fileIdx, i);
 				return i;
 			}
 		}
-		//printf("Target IDX %d was not found in the bundle\n", fileIdx);
+		PrintMessageF("Target IDX %d was not found in the bundle\n", ErrorType_Warn, fileIdx);
 		return -1;
 	}
 
@@ -430,11 +433,11 @@ public:
 
 		for (int32_t i = 0; i < header.numSections; i++) {
 			if (sectionTable.fileInfos[i].asset == fileIdx + 1 && sectionTable.fileInfos[i].sectionType == sectionIdx + 1) {
-				printf("Target IDX %d was found in the bundle at index %d.\n", fileIdx, i);
+				PrintMessageF("Target IDX %d was found in the bundle at index %d.\n", ErrorType_Warn, fileIdx, i);
 				return i;
 			}
 		}
-		printf("Target IDX %d was not found in the bundle\n", fileIdx);
+		PrintMessageF("Target IDX %d was not found in the bundle\n", ErrorType_Warn, fileIdx);
 		return -1;
 	}
 
@@ -450,11 +453,11 @@ public:
 
 		for (int32_t i = 0; i < header.numSections; i++) {
 			if (sectionTable.fileInfos[i].asset == fileIdx + 1 && isGPUSection(sectionTable.fileInfos[i].sectionType - 1)) {
-				printf("Target IDX %d was found in the bundle at index %d.\n", fileIdx, i);
+				PrintMessageF("Target IDX %d was found in the bundle at index %d.\n", ErrorType_Warn, fileIdx, i);
 				return i;
 			}
 		}
-		printf("Target IDX %d was not found in the bundle\n", fileIdx);
+		PrintMessageF("Target IDX %d was not found in the bundle\n", ErrorType_Warn, fileIdx);
 		return -1;
 	}
 
@@ -718,6 +721,7 @@ public:
 	~BundleV31();
 
 	bool readBundleFileV0031(char* data);
+	bool ReadBundleFileV0031Header();
 
 	void writeStandaloneBundleFile(char* fileName);
 
@@ -750,6 +754,16 @@ public:
 
 	// Allocates and returns the target file data.
 	char* getFileData(char* fileName, int32_t fileInfoIdx);
+
+	size_t getTotalSizeOfBundle() {
+		size_t totalSize = header.headerSize;
+
+		for (int i = 0; i < header.numSectionTypes; i++) {
+			totalSize += sectionEntries->compressedSize;
+		}
+
+		return totalSize;
+	}
 
 	int32_t GetMatchingFileInfoIdx(int32_t fileIdx, int32_t section) {
 		if (fileInfoTable.fileInfoEntries == nullptr) return -1;
@@ -827,6 +841,16 @@ public:
 	// Allocates and returns the target file data.
 	char* getFileData(char* fileName, int32_t fileInfoIdx);
 
+	size_t getTotalSizeOfBundle() {
+		size_t totalSize = header.headerSize;
+
+		for (int i = 0; i < header.numSectionTypes; i++) {
+			totalSize += sectionEntries[i].compressedSize;
+		}
+
+		return totalSize;
+	};
+
 	int32_t GetMatchingFileInfoIdx(int32_t fileIdx, int32_t section) {
 		if (fileInfoTable.fileInfoEntries == nullptr) return -1;
 
@@ -898,4 +922,10 @@ public:
 		return versionString;
 	}
 };
+
+namespace BundleSupport {
+	bool IsValidBundleHeader(char* fileData);
+	int GetVersionFromBundleHeader(char* fileData);
+}
+
 #endif

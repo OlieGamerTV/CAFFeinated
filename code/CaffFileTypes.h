@@ -108,6 +108,7 @@ public:
 	std::vector<VehiclePart> parts;
 
 	void ReadVehicle(char* data, bool isFromSave);
+	void ClearData();
 
 	char* WriteToArray();
 	void WriteToFile(char* fileName, bool isSave);

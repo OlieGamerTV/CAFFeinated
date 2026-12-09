@@ -60,7 +60,7 @@ bool StreamBundle::readStreamBundleFileHeader(){
 		header.numParents = flipEndian(referenceTableCountVar);
 		return true;
 	}
-	if (header.version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || header.version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION) {
+	if (header.version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || header.version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION || header.version == STREAMBUNDLE_IDENTIFIER_KS2VERSION) {
 		int32_t offsetVar = 0xC;
 		int32_t totalFileTotalVar = 0;
 		uint64_t timestampVar = 0;
@@ -78,6 +78,22 @@ bool StreamBundle::readStreamBundleFileHeader(){
 		return true;
 	}
 
+	// Kameo check
+
+	int32_t offs = 0;
+	memcpy(&offs, fileData + 8, sizeof(int32_t));
+	char magic[4] = { 0 };
+	memcpy(magic, fileData + offs, sizeof(int32_t));
+
+	if (strncmp(magic, "CAFF", 4) == 0) {
+		header.version = STREAMBUNDLE_MAKESHIFT_IDENTIFIER_KAMEO;
+		memcpy(&header.numEntries, fileData, sizeof(int32_t));
+		header.entrySize = 8;
+		header.numParents = 0;
+		header.timestamp = 0;
+		return true; // TECHNICALLY true.
+	}
+
 	return false;
 }
 
@@ -85,10 +101,13 @@ bool StreamBundle::readStreamBunfleFileEntries() {
 	printf("Total References %d\n", header.numParents);
 
 	int32_t pos = 0x14;
+	if (header.version == STREAMBUNDLE_MAKESHIFT_IDENTIFIER_KAMEO) {
+		pos = 4;
+	}
 	if (header.version == STREAMBUNDLE_IDENTIFIER_NOVVERSION) {
 		pos = 0x14;
 	}
-	if (header.version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || header.version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION) {
+	if (header.version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || header.version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION || header.version == STREAMBUNDLE_IDENTIFIER_KS2VERSION) {
 		pos = 0x20;
 	}
 
@@ -101,10 +120,13 @@ bool StreamBundle::readStreamBunfleFileEntries() {
 		printf("Ref %d - %08x (Bundle\\%02x\\%02x%02x%02x)\n", i, header.referenceTable[i], (header.referenceTable[i] >> 24) & 0xFF, (header.referenceTable[i] >> 16) & 0xFF, (header.referenceTable[i] >> 8) & 0xFF, header.referenceTable[i] & 0xFF);
 	}
 
+	if (header.version == STREAMBUNDLE_MAKESHIFT_IDENTIFIER_KAMEO) { // Kameo doesn't make use of parents.
+		pos = 4;
+	}
 	if (header.version == STREAMBUNDLE_IDENTIFIER_NOVVERSION) {
 		pos = 0x14 + (header.numParents * 4);
 	}
-	if (header.version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || header.version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION) {
+	if (header.version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || header.version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION || header.version == STREAMBUNDLE_IDENTIFIER_KS2VERSION) {
 		pos = 0x20 + (header.numParents * 4);
 	}
 
@@ -116,10 +138,27 @@ bool StreamBundle::readStreamBunfleFileEntries() {
 		memcpy(&aidVar, fileData + pos, sizeof(int32_t));
 		memcpy(&offsetVar, fileData + pos + 4, sizeof(int32_t));
 		memcpy(&dataSizeVar, fileData + pos + 8, sizeof(int32_t));
-		fileEntries[i].assetId = flipEndian(aidVar);
-		fileEntries[i].startOffset = flipEndian(offsetVar);
-		fileEntries[i].assetSize = flipEndian(dataSizeVar);
-		pos += 0xC;
+		if (header.version == STREAMBUNDLE_MAKESHIFT_IDENTIFIER_KAMEO) {
+			fileEntries[i].assetId = aidVar;
+			fileEntries[i].startOffset = offsetVar;
+			fileEntries[i].assetSize = 0;
+		}
+		else {
+			fileEntries[i].assetId = flipEndian(aidVar);
+			fileEntries[i].startOffset = flipEndian(offsetVar);
+			fileEntries[i].assetSize = flipEndian(dataSizeVar);
+		}
+		pos += header.entrySize;
+
+		printf("File %08x (%d - %d)\n", fileEntries[i].assetId, fileEntries[i].startOffset, fileEntries[i].assetSize);
+
+		if (header.version == STREAMBUNDLE_MAKESHIFT_IDENTIFIER_KAMEO) { // Kameo doesn't make use of parents.
+			BundleV26 headerRead;
+			if (headerRead.readBundleFileV0026(fileData + fileEntries[i].startOffset)) {
+				fileEntries[i].assetSize = headerRead.getTotalSizeOfBundle();
+			}
+			headerRead.bundleData = nullptr;
+		}
 
 		printf("File %08x (%d - %d)\n", fileEntries[i].assetId, fileEntries[i].startOffset, fileEntries[i].assetSize);
 	}
@@ -221,7 +260,7 @@ bool StreamBundle::addStreamedReference(bool* open) {
 				ret = true;
 			}
 			else {
-				FireMessageF("The given hash %08X is already present as a reference.", ErrorType_Warn, aid);
+				FireMessageF("Already Present Reference", "The given hash %08X is already present as a reference.", ErrorType_Warn, aid);
 			}
 		}
 		if (ImGui::Button("Remove")) {
@@ -240,7 +279,7 @@ bool StreamBundle::addStreamedReference(bool* open) {
 				ret = true;
 			}
 			else {
-				FireMessageF("The given hash %08X was not found as an existing reference.", ErrorType_Warn, aid);
+				FireMessageF("Reference Doesn't Exist", "The given hash %08X was not found as an existing reference.", ErrorType_Warn, aid);
 			}
 		}
 

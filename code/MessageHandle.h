@@ -30,8 +30,10 @@ public:
 	std::vector<ErrorPromptEntry> promptEntries;
 };
 
-void FireMessage(const char* message, ErrorType severity);
-void FireMessageF(const char* message, ErrorType severity, ...);
+void PrintMessage(const char* message, ErrorType severity = ErrorType_Info);
+void PrintMessageF(const char* format, ErrorType severity = ErrorType_Info, ...);
+void FireMessage(const char* title, const char* message, ErrorType severity = ErrorType_Info);
+void FireMessageF(const char* title, const char* format, ErrorType severity = ErrorType_Info, ...);
 void ResetMessage(int idx);
 void CloseMessage(int idx);
 void DisplayMessageWindow();

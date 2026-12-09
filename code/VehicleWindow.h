@@ -35,9 +35,10 @@ struct VehicleWindowParams {
 	bool showVehicleEditor = false;
 	char vehicleFileName[128] = { 0 };
 	nfdchar_t* vehicleFilePath = nullptr;
-    Vehicle* activeVehicle = nullptr;
+    Vehicle activeVehicle;
 	ImGuiVehicleBlockParams vehicleBlockAddParams;
 	bool cantSave = false;
+	bool isVehicleLoaded = false;
 };
 
 VehicleWindowParams* GetVehicleEditorWindowParameters();

@@ -554,6 +554,38 @@ void Vehicle::ReadVehicle(char* data, bool isFromSave) {
 	}
 }
 
+void Vehicle::ClearData() {
+	isSaveVehicle = false;
+
+	numOfParts = 0; // 0x0
+	unk1 = 0; // 0x2
+	unk1_1 = 0; // 0x3
+	preloadPower = 0; // 0x4
+	preloadFuel = 0; // 0x8
+	preloadAmmo = 0; // 0xC
+	preloadWeight = 0; // 0x10
+	preloadBlocksUsed = 0; // 0x14
+	unk2 = 0; // 0x18
+	unk3 = 0; // 0x1C
+
+	aButtonAssignment = 0; // 0x60
+	bButtonAssignment = 0; // 0x64
+	xButtonAssignment = 0; // 0x68
+
+	unk4 = 0; // 0x6C
+	unk5 = 0; // 0x70
+	unk6 = 0; // 0x74
+	nameType = 0; // 0x78
+	unk7 = 0; // 0x79
+	unk8 = 0; // 0x7A
+	unk9 = 0; // 0x7B
+
+	memset(vehicleName, 0, 0x40 * sizeof(char));
+	memset(vehicleUnicodeName, 0, 0x20 * sizeof(wchar_t));
+
+	parts.clear();
+}
+
 Manifest::~Manifest() {
 	free(manifestPtr);
 

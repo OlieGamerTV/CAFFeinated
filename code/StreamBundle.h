@@ -10,8 +10,10 @@
 static const float STREAMBUNDLE_NOVVERSION = 281.4100341796879;
 static const float STREAMBUNDLE_SEPTVERSION = 173.369964599609;
 static const uint32_t STREAMBUNDLE_IDENTIFIER_NOVVERSION = 0x438CB47C; // Used in Nuts & Bolts
+static const uint32_t STREAMBUNDLE_IDENTIFIER_KS2VERSION = 0x3F800000; // Used in Final Kinect Sports: Season 2
 static const uint32_t STREAMBUNDLE_IDENTIFIER_SEPT20VERSION = 0x433051EC; // Used in final Kinect Sports
 static const uint32_t STREAMBUNDLE_IDENTIFIER_SEPT18VERSION = 0x432D5EB6; // Used in E3 2010 Kinect Sports
+static const uint32_t STREAMBUNDLE_MAKESHIFT_IDENTIFIER_KAMEO = 0x3FF3E372; // A makeshift identifier for Kameo: Elements of Power's streamedbundle files, as it doesn't have an actual header.
 
 enum EntryType : char {
 	ENTRY_NONE,

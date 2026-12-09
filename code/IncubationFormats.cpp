@@ -36,7 +36,7 @@ namespace Incubation {
 
 	void AssetInventory::ReadFromData(char* data) {
 		if (data == nullptr) {
-			FireMessage("data == nullptr", ErrorType_Error);
+			FireMessage("Bad Data Pointer", "The data pointer passed in is invalid.", ErrorType_Error);
 			return;
 		}
 

@@ -315,11 +315,11 @@ int32_t mainWindowCode() {
 			glfwSwapBuffers(window);
 		}
 		catch (std::exception e) {
-			FireMessageF("An error occured in the window.\n%s\n", ErrorType_Info, e.what());
+			FireMessageF("Program Error", "An error occured in the window.\n%s\n", ErrorType_Info, e.what());
 			//glfwSetWindowShouldClose(window, true);
 		}
 		catch (...) {
-			FireMessage("An unknown error occured in the executable.\n", ErrorType_Info);
+			FireMessage("Program Error", "An unknown error occured in the executable.\n", ErrorType_Info);
 			//glfwSetWindowShouldClose(window, true);
 		}
 	}
@@ -576,8 +576,8 @@ static void ShowMenuFile()
 		if (ImGui::MenuItem("R1 Bundle File", NULL)) { openR1Bundle(); }
 		if (ImGui::IsItemHovered()) { ImGui::SetTooltip("The bundle format found in many games using R1 components.\nKnown versions are: V0026, V0031, V0036, V0040."); }
 
-		if (ImGui::MenuItem("Streaned Bundle File", NULL)) { openStreamedBundle(); }
-		if (ImGui::IsItemHovered()) { ImGui::SetTooltip("The stream bundle format found in Banjo-Kazooie: Nuts & Bolts and Kinect Sports."); }
+		if (ImGui::MenuItem("Streamed Bundle File", NULL)) { openStreamedBundle(); }
+		if (ImGui::IsItemHovered()) { ImGui::SetTooltip("The streamed bundle format.\nSupported ones are: Kameo: Elements of Power, Banjo-Kazooie: Nuts & Bolts, Kinect Sports."); }
 
 		// Ghoulies Bundle Files
 		if (ImGui::BeginMenu("Ghoulies Files")) {
@@ -2116,136 +2116,116 @@ void displayActiveBundleV36Property() {
 	memset(type, 0, 32);
 	memset(domain, 0, 16);
 
-	if (bundleFile.V36Bundle != nullptr) {
-		char* ptr = strstr(bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], "aid_");
+	char* ptr = strstr(bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], "aid_");
+	if (ptr != NULL) {
+		strcpy(lbl, ptr);
+		assetGetTypeFromString(lbl + 4, type);
+		//assetGetTypeFromString(lbl + 4 + strlen(type) + 1, domain);
+	}
+	else {
+		ptr = strrchr(bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], '\\');
 		if (ptr != NULL) {
-			strcpy(lbl, ptr);
-			assetGetTypeFromString(lbl + 4, type);
-			//assetGetTypeFromString(lbl + 4 + strlen(type) + 1, domain);
+			strcpy(lbl, ptr + 1);
 		}
 		else {
-			ptr = strrchr(bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], '\\');
-			if (ptr != NULL) {
-				strcpy(lbl, ptr + 1);
-			}
-			else {
-				strcpy(lbl, bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1]);
-			}
+			strcpy(lbl, bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1]);
 		}
-
-		if (strchr(lbl, ',') != NULL) {
-			strtok(lbl, ",");
-
-			tStamp = strtok(NULL, ",");
-			suffix = strtok(NULL, ",");
-		}
-
-		if (strchr(lbl, '\\') != NULL) {
-			strtok(lbl, "\\");
-		}
-
-		float pos = ImGui::GetCursorPosY();
-
-		ImGui::Text("Filename: ");
-		ImGui::SameLine(0, -0.25f);
-		ImGui::SetCursorPosY(pos - 3);
-		ImGui::InputText("##xxlbl", lbl, ImGuiInputTextFlags_ReadOnly);
-
-		if (activeManifest != nullptr) {
-			uint32_t fileHash = activeManifest->GetAidHash(fileId);
-
-			if (fileHash != 0) {
-				if (fileHash != 0) {
-					pos = ImGui::GetCursorPosY();
-
-					ImGui::SetCursorPosY(pos + 3);
-					ImGui::Text("Aid Hash: ");
-					ImGui::SameLine(0, -0.25f);
-					ImGui::SetCursorPosY(pos);
-					ImGui::InputScalar("##xxhash", ImGuiDataType_U32, &fileHash, 0, 0, "%08X", ImGuiInputTextFlags_ReadOnly);
-				}
-			}
-		}
-
-		if (tStamp != NULL) {
-			std::time_t stamp = atol(tStamp);
-			//std::time_t time = std::time(&stamp);
-			ImGui::Text("Timestamp: %s -> %s", tStamp, ctime(&stamp));
-		}
-
-		if (suffix != NULL) {
-			ImGui::Text("Suffix: %s", suffix);
-		}
-
-		ImGui::Text("Sections: ");
-		ImGui::SameLine();
-
-		for (int32_t s = 0; s < bundleFile.V36Bundle->header.numSections; s++) {
-			if (bundleFile.V36Bundle->sectionTable.fileInfos[s].asset == fileIdx) {
-				totalFileSize = totalFileSize + bundleFile.V36Bundle->sectionTable.fileInfos[s].size;
-				char* label = bundleFile.V36Bundle->sectionTable.sectionLabels[bundleFile.V36Bundle->sectionTable.fileInfos[s].sectionType - 1].label;
-				ImGui::Text("%s ", label);
-				ImGui::SameLine();
-			}
-		}
-
-		ImGui::NewLine();
-		ImGui::Text("Total File Size: %d", totalFileSize);
 	}
 
-	ImGui::SeparatorText("File Options");
+	if (strchr(lbl, ',') != NULL) {
+		strtok(lbl, ",");
 
-	int32_t idData = 0;
+		tStamp = strtok(NULL, ",");
+		suffix = strtok(NULL, ",");
+	}
 
-	ImGui::Text("Export Available Sections:");
+	if (strchr(lbl, '\\') != NULL) {
+		strtok(lbl, "\\");
+	}
+
+	float pos = ImGui::GetCursorPosY();
+
+	ImGui::Text("Filename: ");
+	ImGui::SameLine(0, -0.25f);
+	ImGui::SetCursorPosY(pos - 3);
+	ImGui::InputText("##xxlbl", lbl, strlen(lbl) + 1, ImGuiInputTextFlags_ReadOnly);
+
+	if (activeManifest != nullptr) {
+		uint32_t fileHash = activeManifest->GetAidHash(fileId);
+
+		if (fileHash != 0) {
+			pos = ImGui::GetCursorPosY();
+
+			ImGui::SetCursorPosY(pos + 3);
+			ImGui::Text("Aid Hash: ");
+			ImGui::SameLine(0, -0.25f);
+			ImGui::SetCursorPosY(pos);
+			ImGui::InputScalar("##xxhash", ImGuiDataType_U32, &fileHash, 0, 0, "%08X", ImGuiInputTextFlags_ReadOnly);
+		}
+	}
+
+	if (tStamp != NULL) {
+		std::time_t stamp = atol(tStamp);
+		//std::time_t time = std::time(&stamp);
+		ImGui::Text("Timestamp: %s -> %s", tStamp, ctime(&stamp));
+	}
+
+	if (suffix != NULL) {
+		ImGui::Text("Suffix: %s", suffix);
+	}
+
+	ImGui::Text("Sections: ");
 	ImGui::SameLine();
-	char sects[96];
-	memset(sects, 0, 96);
-	int32_t availableSects = 0;
-	ImGui::PushID("export");
+
 	for (int32_t s = 0; s < bundleFile.V36Bundle->header.numSections; s++) {
 		if (bundleFile.V36Bundle->sectionTable.fileInfos[s].asset == fileIdx) {
-			idData = s;
-			availableSects = availableSects + 1;
+			totalFileSize = totalFileSize + bundleFile.V36Bundle->sectionTable.fileInfos[s].size;
 			char* label = bundleFile.V36Bundle->sectionTable.sectionLabels[bundleFile.V36Bundle->sectionTable.fileInfos[s].sectionType - 1].label;
-			char type[16];
-			ImGui::PushID(label);
-			if (ImGui::Button(label)) {
-				char* activeSect = 0;
-				activeSect = bundleFile.V36Bundle->getFileData(s);
-
-				char file[1024];
-				memset(file, 0, 1024);
-
-				assetGetTypeFromString(lbl + 4, type);
-
-				if (strcmp(type, "texture") == 0) {
-					strtok(lbl, "\\");
-				}
-
-				strcat(file, lbl);
-				strcat(file, label);
-
-				writeDataToFile(lbl, label, activeSect, bundleFile.V36Bundle->sectionTable.fileInfos[s].size);
-				free(activeSect);
-			}
-			ImGui::PopID();
+			ImGui::Text("%s ", label);
 			ImGui::SameLine();
 		}
 	}
-	ImGui::PopID();
 
 	ImGui::NewLine();
-	if (imGuiWindowInfo.streamBundleSelectedBundle == -1) {
-		ImGui::Text("Import to Available Sections:");
-		ImGui::SameLine();
-		memset(sects, 0, 96);
-		ImGui::PushID("import");
-		for (int32_t s = 0; s < bundleFile.V36Bundle->header.numSections; s++) {
-			if (bundleFile.V36Bundle->sectionTable.fileInfos[s].asset == fileIdx) {
-				char* label = bundleFile.V36Bundle->sectionTable.sectionLabels[bundleFile.V36Bundle->sectionTable.fileInfos[s].sectionType - 1].label;
-				ImGui::PushID(label);
-				if (ImGui::Button(label)) {
+	ImGui::Text("Total File Size: %d", totalFileSize);
+
+	ImGui::SeparatorText("Sections");
+
+	for (int32_t s = 0; s < bundleFile.V36Bundle->header.numSections; s++) {
+		if (bundleFile.V36Bundle->sectionTable.fileInfos[s].asset == fileIdx) {
+			char* label = bundleFile.V36Bundle->sectionTable.sectionLabels[bundleFile.V36Bundle->sectionTable.fileInfos[s].sectionType - 1].label;
+
+			char popupID[48] = { 0 };
+			sprintf(popupID, "filedropdown%s", label);
+			if (ImGui::Button(label)) {
+				ImGui::OpenPopup(popupID, ImGuiPopupFlags_NoReopen);
+			}
+			if(ImGui::BeginPopup(popupID)) {
+				if (ImGui::Button("Export Section")) {
+					char* activeSect = 0;
+					activeSect = bundleFile.V36Bundle->getFileData(s);
+
+					char file[1024];
+					memset(file, 0, 1024);
+
+					char type[16];
+					if (ptr != nullptr) {
+						assetGetTypeFromString(lbl + 4, type);
+
+						if (strcmp(type, "texture") == 0) {
+							strtok(lbl, "\\");
+						}
+					}
+
+					strcat(file, lbl);
+					strcat(file, label);
+
+					writeDataToFile(lbl, label, activeSect, bundleFile.V36Bundle->sectionTable.fileInfos[s].size);
+					free(activeSect);
+				}
+
+				ImGui::BeginDisabled(imGuiWindowInfo.streamBundleSelectedBundle != -1);
+				if (ImGui::Button("Import Section")) {
 					char* importPath;
 
 					if (NFD_OpenDialog(&importPath, NULL, 0, "") == NFD_OKAY) {
@@ -2268,21 +2248,22 @@ void displayActiveBundleV36Property() {
 						bundleSetup.AddToSaveBuffer(savedFile);
 					}
 				}
-				ImGui::PopID();
-				ImGui::SameLine();
+				ImGui::EndDisabled();
+				ImGui::EndPopup();
 			}
+			ImGui::SameLine();
 		}
-		ImGui::PopID();
-
-		ImGui::NewLine();
 	}
+	ImGui::NewLine();
+
+	ImGui::SeparatorText("Asset Type");
 
 	switch (assetType)
 	{
 	case 0:
 		if (ImGui::Button("Load Vehicle")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V36Bundle->getFileData(idData);
+			int32_t sectMain = bundleFile.V36Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V36Bundle->getFileData(sectMain);
 
 			FreeVehicleWindowVehicleMemory();
 
@@ -2351,7 +2332,12 @@ void displayActiveBundleV36Property() {
 		if (!activeTex->isPinataTex) {
 			ImGui::Text("Format: %s (%08X)", GetXenonTextureFormatName(activeTex->headerSect.format), activeTex->headerSect.format);
 			ImGui::Text("Width/Height: %d / %d", activeTex->headerSect.width, activeTex->headerSect.height);
-			ImGui::Text("Frame Count: %d", activeTex->headerSect.image);
+			if (activeTex->headerSect.flags != 0 && (activeTex->headerSect.flags & 4) == 0) {
+				ImGui::Text("Frame Count: %d", activeTex->headerSect.image);
+			}
+			if (activeTex->headerSect.mipOffset != -1) {
+				ImGui::Text("Mipmapped");
+			}
 		}
 		else {
 			ImGui::Text("Format: %s (%08X)", GetXenonTextureFormatName(Pinata::ConvertVPFormatToXenonFormat(activeTex->pinataTexture.format)), activeTex->pinataTexture.format);
@@ -2429,8 +2415,8 @@ void displayActiveBundleV36Property() {
 		break;
 	case 0xD:
 		if (ImGui::Button("Load Marker File")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V36Bundle->getFileData(idData);
+			int32_t sectMain = bundleFile.V36Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V36Bundle->getFileData(sectMain);
 			PRINT("Loading marker data from file \"%s\".\n", lbl);
 
 			SetupLoadingPromptWidget("Currently loading the marker file. Please wait.");
@@ -2439,8 +2425,8 @@ void displayActiveBundleV36Property() {
 		break;
 	case 0x11:
 		if (ImGui::Button("Load Localization Text")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V36Bundle->getFileData(idData);
+			int32_t sectMain = bundleFile.V36Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V36Bundle->getFileData(sectMain);
 
 			SetupLoadingPromptWidget("Currently loading the loctext file. Please wait.");
 			printf("Loading loctext from file \"%s\".\n", lbl);
@@ -2450,8 +2436,8 @@ void displayActiveBundleV36Property() {
 		break;
 	case 0x19:
 		if (ImGui::Button("Load Script")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V36Bundle->getFileData(idData);
+			int32_t sectMain = bundleFile.V36Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V36Bundle->getFileData(sectMain);
 
 			GetScriptEditorWindowParameters()->isFileActive = false;
 
@@ -2464,8 +2450,8 @@ void displayActiveBundleV36Property() {
 		break;
 	case 0x3D:
 		if (ImGui::Button("Load Challenge File")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V36Bundle->getFileData(idData);
+			int32_t sectMain = bundleFile.V36Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V36Bundle->getFileData(sectMain);
 
 			PRINT("Loading challenge data from file \"%s\".\n", lbl);
 			int32_t count = 0;
@@ -2584,6 +2570,22 @@ void displayActiveBundleV40Property() {
 		}
 	}
 
+	if (activeManifest == nullptr && imGuiWindowInfo.streamBundleSelectedItem != -1) {
+		uint32_t fileHash = streamBundleFile.fileEntries[imGuiWindowInfo.streamBundleSelectedItem].assetId;
+
+		if (fileHash != 0) {
+			pos = ImGui::GetCursorPosY();
+
+			ImGui::SetCursorPosY(pos + 3);
+			ImGui::Text("Aid Hash: ");
+			ImGui::SameLine(0, -0.25f);
+			ImGui::SetCursorPosY(pos);
+			ImGui::InputScalar("##xxhash", ImGuiDataType_U32, &fileHash, 0, 0, "%08X", ImGuiInputTextFlags_ReadOnly);
+
+			type = (fileHash & 0xFF000000) >> 24;
+		}
+	}
+
 	if (tStamp != NULL) {
 		std::time_t stamp = atol(tStamp);
 		//std::time_t time = std::time(&stamp);
@@ -2594,63 +2596,79 @@ void displayActiveBundleV40Property() {
 		ImGui::Text("Suffix: %s", suffix);
 	}
 
-	ImGui::Text("Sections: ");
-	ImGui::SameLine();
+	ImGui::SeparatorText("Sections");
 
 	for (int32_t s = 0; s < bundleFile.V40Bundle->header.numSections; s++) {
-		if (bundleFile.V40Bundle->sectionTable.fileInfos[s].asset == fileIdx) {
-			totalFileSize = totalFileSize + bundleFile.V40Bundle->sectionTable.fileInfos[s].size;
-			char* label = bundleFile.V40Bundle->sectionTable.sectionLabels[bundleFile.V40Bundle->sectionTable.fileInfos[s].sectionType - 1].label;
-			ImGui::Text("%s ", label);
-			ImGui::SameLine();
+		int idx = bundleFile.V40Bundle->getFileInfoIdxFromFileIdx(fileId, s);
+		if (idx == -1) continue;
+
+		totalFileSize += bundleFile.V40Bundle->sectionTable.fileInfos[idx].size;
+
+		char* label = bundleFile.V40Bundle->sectionTable.sectionLabels[s].label;
+
+		char popupID[48] = { 0 };
+		sprintf(popupID, "filedropdown%s", label);
+		if (ImGui::Button(label)) {
+			ImGui::OpenPopup(popupID, ImGuiPopupFlags_NoReopen);
 		}
+		if (ImGui::BeginPopup(popupID)) {
+			if (ImGui::Button("Export Section")) {
+				char* activeSect = 0;
+				activeSect = bundleFile.V40Bundle->getFileData(idx);
+
+				char file[1024];
+				memset(file, 0, 1024);
+
+				char type[16];
+				if (ptr != nullptr) {
+					assetGetTypeFromString(lbl + 4, type);
+
+					if (strcmp(type, "texture") == 0) {
+						strtok(lbl, "\\");
+					}
+				}
+
+				strcat(file, lbl);
+				strcat(file, label);
+
+				writeDataToFile(lbl, label, activeSect, bundleFile.V40Bundle->sectionTable.fileInfos[idx].size);
+				free(activeSect);
+			}
+
+			ImGui::BeginDisabled(imGuiWindowInfo.streamBundleSelectedBundle != -1);
+			if (ImGui::Button("Import Section")) {
+				char* importPath;
+
+				if (NFD_OpenDialog(&importPath, NULL, 0, "") == NFD_OKAY) {
+					BufferedSave savedFile;
+
+					FILE* importedFile = fopen(importPath, "rb");
+
+					fseek(importedFile, 0L, SEEK_END);
+					int32_t len = ftell(importedFile);
+					fseek(importedFile, 0L, SEEK_SET);
+
+					savedFile.savedData = (char*)malloc(len);
+
+					fread(savedFile.savedData, 1, len, importedFile);
+					fclose(importedFile);
+					savedFile.dataSize = len;
+					savedFile.fileId = bundleFile.V40Bundle->sectionTable.fileInfos[idx].asset;
+					savedFile.sect = bundleFile.V40Bundle->sectionTable.fileInfos[idx].sectionType;
+
+					bundleSetup.AddToSaveBuffer(savedFile);
+				}
+			}
+			ImGui::EndDisabled();
+			ImGui::EndPopup();
+		}
+		ImGui::SameLine();
 	}
 
 	ImGui::NewLine();
 	ImGui::Text("Total File Size: %d", totalFileSize);
 
 	ImGui::SeparatorText("File Options");
-
-	int32_t idData = 0;
-
-	ImGui::Text("Export Available Sections:");
-	ImGui::SameLine();
-	char sects[96];
-	memset(sects, 0, 96);
-	int32_t availableSects = 0;
-	ImGui::PushID("export");
-	for (int32_t s = 0; s < bundleFile.V40Bundle->header.numSections; s++) {
-		if (bundleFile.V40Bundle->sectionTable.fileInfos[s].asset == fileIdx) {
-			idData = s;
-			availableSects = availableSects + 1;
-			char* label = bundleFile.V40Bundle->sectionTable.sectionLabels[bundleFile.V40Bundle->sectionTable.fileInfos[s].sectionType - 1].label;
-			char type[16];
-			ImGui::PushID(label);
-			if (ImGui::Button(label)) {
-				char* activeSect = 0;
-				activeSect = bundleFile.V40Bundle->getFileData(currentFileName, s);
-
-				char file[1024];
-				memset(file, 0, 1024);
-
-				assetGetTypeFromString(lbl + 4, type);
-
-				if (strcmp(type, "texture") == 0) {
-					strtok(lbl, "\\");
-				}
-
-				strcat(file, lbl);
-				strcat(file, label);
-
-				writeDataToFile(lbl, label, activeSect, bundleFile.V40Bundle->sectionTable.fileInfos[s].size);
-				free(activeSect);
-			}
-			ImGui::PopID();
-			ImGui::SameLine();
-		}
-	}
-
-	ImGui::NewLine();
 
 	if (type != -1) {
 		ImGui::Text("Type: %s", kinectSports_AssetArray[type]);
@@ -2659,8 +2677,8 @@ void displayActiveBundleV40Property() {
 	switch (type) {
 	case 0x11: {
 		if (ImGui::Button("Load Localization Text")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V40Bundle->getFileData(currentFileName, idData);
+			int idx = bundleFile.V40Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V40Bundle->getFileData(idx);
 
 			SetupLoadingPromptWidget("Currently loading the loctext file. Please wait.");
 			printf("Loading loctext from file \"%s\".\n", lbl);
@@ -2671,8 +2689,8 @@ void displayActiveBundleV40Property() {
 		break;
 	case 0x19: {
 		if (ImGui::Button("Load Script")) {
-			char* activeSect = 0;
-			activeSect = bundleFile.V40Bundle->getFileData(currentFileName, idData);
+			int idx = bundleFile.V40Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
+			char* activeSect = bundleFile.V40Bundle->getFileData(idx);
 
 			if (activeScript != nullptr) {
 				free(activeScript);
@@ -2680,7 +2698,7 @@ void displayActiveBundleV40Property() {
 			}
 
 			PRINT("Loading script from file \"%s\"\n", lbl);
-			activeScript = (Script*)malloc(bundleFile.V40Bundle->sectionTable.fileInfos[idData].size);
+			activeScript = (Script*)malloc(bundleFile.V40Bundle->sectionTable.fileInfos[idx].size);
 			activeScript->ReadScript(activeSect);
 
 			imGuiWindowInfo.showScriptEditor = true;
@@ -2688,7 +2706,6 @@ void displayActiveBundleV40Property() {
 	}
 		break;
 	}
-	ImGui::PopID();
 }
 
 void displayActiveBundleV31Property() {
@@ -3992,24 +4009,23 @@ void displayActiveStreamBundleFileProperty() {
 		ImGui::SeparatorText("General File Properties");
 
 		if (streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].entryType == ENTRY_BUNDLE) {
-			if (streamBundleFile.header.version == STREAMBUNDLE_NOVVERSION) {
-				BundleV36* bundle = streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile.V36Bundle;
-				char* ptr = strstr(bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], "aid_");
+			BundleFile* entry = &streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile;
+			if (strncmp(entry->versionString, BUNDLEV36_VER, 16) == 0) {
+				char* ptr = strstr(entry->V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], "aid_");
 				if (ptr != NULL) {
 					strcpy(lbl, ptr);
 				}
 				else {
-					strcpy(lbl, bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1]);
+					strcpy(lbl, entry->V36Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1]);
 				}
 			}
-			if (streamBundleFile.header.version == STREAMBUNDLE_SEPTVERSION) {
-				BundleV40* bundle = streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile.V40Bundle;
-				char* ptr = strstr(bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], "AMID_");
+			if (strncmp(entry->versionString, BUNDLEV40_VER, 16) == 0) {
+				char* ptr = strstr(entry->V40Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1], "AMID_");
 				if (ptr != NULL) {
 					strcpy(lbl, ptr);
 				}
 				else {
-					strcpy(lbl, bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1]);
+					strcpy(lbl, entry->V40Bundle->sectionTable.fileLabelTable.fileLabels[fileIdx - 1]);
 				}
 			}
 
@@ -4047,13 +4063,13 @@ void displayActiveStreamBundleFileProperty() {
 
 			int numSections = 0;
 			SectionTable* sectionTable = nullptr;
-			if (streamBundleFile.header.version == STREAMBUNDLE_NOVVERSION) {
-				numSections = streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile.V36Bundle->header.numSections;
-				sectionTable = &streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile.V36Bundle->sectionTable;
+			if (strncmp(entry->versionString, BUNDLEV36_VER, 16) == 0) {
+				numSections = entry->V36Bundle->header.numSections;
+				sectionTable = &entry->V36Bundle->sectionTable;
 			}
-			if (streamBundleFile.header.version == STREAMBUNDLE_SEPTVERSION) {
-				numSections = streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile.V40Bundle->header.numSections;
-				sectionTable = &streamBundleFile.bundleFiles[imGuiWindowInfo.streamBundleSelectedItem].bundleFile.V40Bundle->sectionTable;
+			if (strncmp(entry->versionString, BUNDLEV40_VER, 16) == 0) {
+				numSections = entry->V40Bundle->header.numSections;
+				sectionTable = &entry->V40Bundle->sectionTable;
 			}
 
 			for (int32_t s = 0; s < numSections; s++) {
@@ -4360,13 +4376,16 @@ void fillBundleV36FileList() {
 				fileIdx = -1;
 			}
 			else {
-				assetType = GetAssetIDFromType(type);
-				if (assetType == 1 && activeTex != nullptr) {
-					//activeTex->framePos = 0;
-					activeTex->refresh = true;
-					delete(activeTex);
-					activeTex = new Texture();
+				if (ptr != nullptr) {
+					assetType = GetAssetIDFromType(type);
+					if (assetType == 1 && activeTex != nullptr) {
+						//activeTex->framePos = 0;
+						activeTex->refresh = true;
+						delete(activeTex);
+						activeTex = new Texture();
+					}
 				}
+				
 				if (strcmp(lbl, "manifest") == 0) {
 					assetType = 86;
 				}
@@ -4656,26 +4675,27 @@ void fillStreamBundleFileList() {
 
 		switch (streamBundleFile.bundleFiles[i].entryType)
 		{
-		case ENTRY_BUNDLE:
+		case ENTRY_BUNDLE: {
 			ImGui::PushID(i);
 			char lbl[1024];
 			char type[32];
 			memset(lbl, 0, 1024);
 			memset(type, 0, 32);
 
-			if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV26_VER, 16) == 0) {
-				ptr = strstr(streamBundleFile.bundleFiles[i].bundleFile.V26Bundle->fileInfoTable.debugTable.fileNames[0], "aid_");
+			BundleFile* entry = &streamBundleFile.bundleFiles[i].bundleFile;
+			if (strncmp(entry->versionString, BUNDLEV26_VER, 16) == 0) {
+				ptr = strstr(entry->V26Bundle->fileInfoTable.debugTable.fileNames[0], "aid_");
 			}
-			if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV31_VER, 16) == 0) {
-				ptr = strstr(streamBundleFile.bundleFiles[i].bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[0], "aid_");
+			if (strncmp(entry->versionString, BUNDLEV31_VER, 16) == 0) {
+				ptr = strstr(entry->V31Bundle->fileInfoTable.debugTable.fileNames[0], "aid_");
 			}
-			if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV36_VER, 16) == 0) {
-				int fileCount = streamBundleFile.bundleFiles[i].bundleFile.V36Bundle->header.numAssets;
-				ptr = strstr(streamBundleFile.bundleFiles[i].bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[fileCount - 1], "aid_");
+			if (strncmp(entry->versionString, BUNDLEV36_VER, 16) == 0) {
+				int fileCount = entry->V36Bundle->header.numAssets;
+				ptr = strstr(entry->V36Bundle->sectionTable.fileLabelTable.fileLabels[fileCount - 1], "aid_");
 			}
-			if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV40_VER, 16) == 0) {
-				int fileCount = streamBundleFile.bundleFiles[i].bundleFile.V40Bundle->header.numAssets;
-				ptr = strstr(streamBundleFile.bundleFiles[i].bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[fileCount - 1], "AMID_");
+			if (strncmp(entry->versionString, BUNDLEV40_VER, 16) == 0) {
+				int fileCount = entry->V40Bundle->header.numAssets;
+				ptr = strstr(entry->V40Bundle->sectionTable.fileLabelTable.fileLabels[fileCount - 1], "AMID_");
 			}
 			if (ptr != NULL) {
 				// If so, copy the contents from the location of that and fetch the asset type.
@@ -4684,19 +4704,19 @@ void fillStreamBundleFileList() {
 				assetGetTypeFromString(lbl + 4, type);
 			}
 			else {
-				if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV26_VER, 16) == 0) {
-					strcpy(lbl, streamBundleFile.bundleFiles[i].bundleFile.V26Bundle->fileInfoTable.debugTable.fileNames[0]);
+				if (strncmp(entry->versionString, BUNDLEV26_VER, 16) == 0) {
+					strcpy(lbl, entry->V26Bundle->fileInfoTable.debugTable.fileNames[0]);
 				}
-				if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV31_VER, 16) == 0) {
-					strcpy(lbl, streamBundleFile.bundleFiles[i].bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[0]);
+				if (strncmp(entry->versionString, BUNDLEV31_VER, 16) == 0) {
+					strcpy(lbl, entry->V31Bundle->fileInfoTable.debugTable.fileNames[0]);
 				}
-				if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV36_VER, 16) == 0) {
-					int pos = streamBundleFile.bundleFiles[i].bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[0][0] != '\0' ? 0 : 1;
-					strcpy(lbl, streamBundleFile.bundleFiles[i].bundleFile.V36Bundle->sectionTable.fileLabelTable.fileLabels[pos]);
+				if (strncmp(entry->versionString, BUNDLEV36_VER, 16) == 0) {
+					int pos = entry->V36Bundle->sectionTable.fileLabelTable.fileLabels[0][0] != '\0' ? 0 : 1;
+					strcpy(lbl, entry->V36Bundle->sectionTable.fileLabelTable.fileLabels[pos]);
 				}
-				if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV40_VER, 16) == 0) {
-					int pos = streamBundleFile.bundleFiles[i].bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[0][0] != '\0' ? 0 : 1;
-					strcpy(lbl, streamBundleFile.bundleFiles[i].bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[pos]);
+				if (strncmp(entry->versionString, BUNDLEV40_VER, 16) == 0) {
+					int pos = entry->V40Bundle->sectionTable.fileLabelTable.fileLabels[0][0] != '\0' ? 0 : 1;
+					strcpy(lbl, entry->V40Bundle->sectionTable.fileLabelTable.fileLabels[pos]);
 				}
 			}
 
@@ -4721,20 +4741,21 @@ void fillStreamBundleFileList() {
 			ImGui::TableSetColumnIndex(0);
 
 			if (ImGui::Selectable(lbl, i == imGuiWindowInfo.streamBundleSelectedItem, ImGuiSelectableFlags_AllowDoubleClick)) {
-				// If we double click, assign the V36 bundle.
-				if(ImGui::IsMouseDoubleClicked(0)) {
+				// If we double click, assign the relevant bundle.
+				if (ImGui::IsMouseDoubleClicked(0)) {
 					imGuiWindowInfo.streamBundleSelectedBundle = i;
-					if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV26_VER, 16) == 0) {
-						bundleFile.V26Bundle = streamBundleFile.bundleFiles[i].bundleFile.V26Bundle;
+					activeConkerTex.refresh = true;
+					if (strncmp(entry->versionString, BUNDLEV26_VER, 16) == 0) {
+						bundleFile.V26Bundle = entry->V26Bundle;
 					}
-					if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV31_VER, 16) == 0) {
-						bundleFile.V31Bundle = streamBundleFile.bundleFiles[i].bundleFile.V31Bundle;
+					if (strncmp(entry->versionString, BUNDLEV31_VER, 16) == 0) {
+						bundleFile.V31Bundle = entry->V31Bundle;
 					}
-					if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV36_VER, 16) == 0) {
-						bundleFile.V36Bundle = streamBundleFile.bundleFiles[i].bundleFile.V36Bundle;
+					if (strncmp(entry->versionString, BUNDLEV36_VER, 16) == 0) {
+						bundleFile.V36Bundle = entry->V36Bundle;
 					}
-					if (strncmp(streamBundleFile.bundleFiles[i].bundleFile.versionString, BUNDLEV40_VER, 16) == 0) {
-						bundleFile.V40Bundle = streamBundleFile.bundleFiles[i].bundleFile.V40Bundle;
+					if (strncmp(entry->versionString, BUNDLEV40_VER, 16) == 0) {
+						bundleFile.V40Bundle = entry->V40Bundle;
 					}
 				}
 				else {
@@ -4747,13 +4768,14 @@ void fillStreamBundleFileList() {
 				}
 			}
 			ImGui::PopID();
+			}
 			break;
-		case ENTRY_DNBW:
+		case ENTRY_DNBW: {
 			ImGui::PushID(i);
 			char bnkLbl[0x50];
 			memset(bnkLbl, 0, 0x50);
-			
-			strcpy(bnkLbl, "aid_xwavebank_banjox_");
+
+			strcpy(bnkLbl, "aid_xwavebank_banjox_"); // Nuts & Bolts is the only game (that I know of) to store audio in its streambundle.
 			for (char& x : streamBundleFile.bundleFiles[i].waveBankFile.bankName)
 			{
 				sprintf(bnkLbl, "%s%c", bnkLbl, tolower(x));
@@ -4778,6 +4800,7 @@ void fillStreamBundleFileList() {
 				}
 			}
 			ImGui::PopID();
+			}
 			break;
 		}
 	}
@@ -5211,12 +5234,12 @@ void handleSavingAsync(const char* fileName) {
 void writeCaffFile(const char* fileName) {
 
 	if (!bundleSetup.isDirty) {
-		PRINT("No changes have been made to the CAFF file.\n");
+		PrintMessage("No changes have been made to the CAFF file.\n");
 	}
 
 	if (bundleFile.V36Bundle->header.compression) {
 		CloseLoadingBarPromptWidget();
-		FireMessage("We currently don't support saving files to a compressed form. Apologies.", ErrorType_Info);
+		FireMessage("Writing Compressed CAFF File", "We currently don't support saving files to a compressed form. Apologies.", ErrorType_Info);
 		//printf("We currently don't support saving compressed files.\n");
 		return;
 	}
@@ -5228,19 +5251,19 @@ void writeCaffFile(const char* fileName) {
 		switch (errno) {
 		default:
 			//ASSERT("An unmanaged error has occured while attempting to open the CAFF file for writing. Error - %d\n", errno);
-			FireMessage("An unmanaged error has occured while attempting to open the CAFF file for writing.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "An unmanaged error has occured while attempting to open the CAFF file for writing.", ErrorType_Error);
 			return;
 		case ENOENT:
 			//ASSERT("No such file or directory could be found... while attempting to open the active CAFF file for writing. This should never be able to be reached.\n");
-			FireMessage("No such file or directory could be found.\n...while attempting to open the active CAFF file for writing.\nThis should never be able to be reached.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "No such file or directory could be found.\n...while attempting to open the active CAFF file for writing.\nThis should never be able to be reached.", ErrorType_Error);
 			return;
 		case EACCES:
 			//ASSERT("A permission denied error occured while attempting to open the CAFF file for writing. File might be set to read-only.\n");
-			FireMessage("A permission denied error occured while attempting to open the CAFF file for writing.\nThe file is most likely set to be read-only.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "A permission denied error occured while attempting to open the CAFF file for writing.\nThe file is most likely set to be read-only.", ErrorType_Error);
 			return;
 		case EIO:
 			//ASSERT("An I/O error occured while attempting to open the CAFF file for writing.\n");
-			FireMessage("An I/O error occured while attempting to open the CAFF file for writing.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "An I/O error occured while attempting to open the CAFF file for writing.", ErrorType_Error);
 			return;
 		}
 	}
@@ -5405,23 +5428,23 @@ void writeCaffFile(const char* fileName) {
 		switch (e) {
 		default:
 			//PRINT("An unmanaged error has occured while attempting to write to the CAFF file. Error - %d\n", e);
-			FireMessage("An unmanaged error has occured while attempting to write to the CAFF file.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "An unmanaged error has occured while attempting to write to the CAFF file.", ErrorType_Error);
 			break;
 		case ENOENT:
 			//PRINT("No such file or directory could be found... while attempting to write to the active CAFF file. This should never be able to be reached.\n");
-			FireMessage("No such file or directory could be found.\n...while attempting to write to the active CAFF file.\nThis should never be able to be reached.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "No such file or directory could be found.\n...while attempting to write to the active CAFF file.\nThis should never be able to be reached.", ErrorType_Error);
 			break;
 		case EACCES:
 			//PRINT("A permission denied error occured while attempting to write to the CAFF file. File might be set to read-only.\n");
-			FireMessage("A permission denied error occured while attempting to write to the CAFF file. File might be set to read-only.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "A permission denied error occured while attempting to write to the CAFF file. File might be set to read-only.", ErrorType_Error);
 			break;
 		case EIO:
 			//PRINT("An I/O error occured while attempting to write to the CAFF file.\n");
-			FireMessage("An I/O error occured while attempting to write to the CAFF file.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "An I/O error occured while attempting to write to the CAFF file.", ErrorType_Error);
 			break;
 		case EINVAL:
 			//PRINT("An invalid argument was passed to a function while attempting to write to the CAFF file.\n");
-			FireMessage("An invalid argument was passed to a function while attempting to write to the CAFF file.", ErrorType_Error);
+			FireMessage("Error Writing CAFF File", "An invalid argument was passed to a function while attempting to write to the CAFF file.", ErrorType_Error);
 			break;
 		}
 	}
@@ -5434,7 +5457,7 @@ void writeCaffFile(const char* fileName) {
 
 void readOtherSupportedFile(int32_t type) {
 	if (currentFileName == nullptr || currentFileName[0] == '\0') {
-		FireMessageF("A bad filename was passed into %s.\n", ErrorType_Error, __func__);
+		FireMessageF("Bad Filename", "A bad filename was passed into %s.\n", ErrorType_Error, __func__);
 		return;
 	}
 
@@ -5443,7 +5466,7 @@ void readOtherSupportedFile(int32_t type) {
 	if (type == SupportedFileType::GHOUL_BUNDLE) {
 		if (!ghoulBundleFile.readStandaloneBundleFile(currentFileName)) {
 			CloseLoadingPromptWidget();
-			FireMessage("Either the file provided is bad or this is not a valid bundle file.\n", ErrorType_Warn);
+			FireMessage("Bad File", "Either the file provided is bad or this is not a valid bundle file.\n", ErrorType_Warn);
 			imGuiWindowInfo.saveData.targetType = NONE;
 			isTimerCounting = false;
 			return;
@@ -5479,7 +5502,7 @@ void readOtherSupportedFile(int32_t type) {
 	if (type == SupportedFileType::STREAMEDBUNDLE) {
 		if (!streamBundleFile.readStandaloneStreamBundleFile(currentFileName)) {
 			CloseLoadingPromptWidget();
-			FireMessage("Either the file provided is bad or this is not a valid streambundle file.\n", ErrorType_Warn);
+			FireMessage("Bad File", "Either the file provided is bad or this is not a valid streambundle file.\n", ErrorType_Warn);
 			imGuiWindowInfo.saveData.targetType = NONE;
 			isTimerCounting = false;
 			return;
@@ -5490,7 +5513,7 @@ void readOtherSupportedFile(int32_t type) {
 	if (type == SupportedFileType::GHOUL_DEMAND) {
 		if (!ghoulDemandFile.readStandaloneDemandFile(currentFileName)) {
 			CloseLoadingPromptWidget();
-			FireMessage("Either the file provided is bad or this is not a valid demand file.\n", ErrorType_Warn);
+			FireMessage("Bad File", "Either the file provided is bad or this is not a valid demand file.\n", ErrorType_Warn);
 			imGuiWindowInfo.saveData.targetType = NONE;
 			isTimerCounting = false;
 			return;
@@ -5501,7 +5524,7 @@ void readOtherSupportedFile(int32_t type) {
 	if (type == SupportedFileType::PINATA_DBBUNDLE) {
 		if (!PinataDbBundleFile.readStandaloneDbBundleFiles(currentFileName)) {
 			CloseLoadingPromptWidget();
-			FireMessage("A problem was encountered while reading the data.\nThe files might be bad or the files required aren't in the directory given.", ErrorType_Warn);
+			FireMessage("Bad File", "A problem was encountered while reading the data.\nThe files might be bad or the files required aren't in the directory given.", ErrorType_Warn);
 			imGuiWindowInfo.saveData.targetType = NONE;
 			isTimerCounting = false;
 			return;
@@ -5512,7 +5535,7 @@ void readOtherSupportedFile(int32_t type) {
 	if (type == SupportedFileType::PINATA_PKG) {
 		if (!PinataPKGFile.readStandalonePkgFile(currentFileName)) {
 			CloseLoadingPromptWidget();
-			FireMessage("Either the file provided is bad or this is not a valid PKG file.\n", ErrorType_Warn);
+			FireMessage("Bad File", "Either the file provided is bad or this is not a valid PKG file.\n", ErrorType_Warn);
 			imGuiWindowInfo.saveData.targetType = NONE;
 			isTimerCounting = false;
 			return;
@@ -5523,7 +5546,7 @@ void readOtherSupportedFile(int32_t type) {
 	if (type == SupportedFileType::RR_RPK) {
 		if (!rpkFile.readStandaloneRPKFile(currentFileName)) {
 			CloseLoadingPromptWidget();
-			FireMessage("Either the file provided is bad or this is not a valid RPK file.\n", ErrorType_Warn);
+			FireMessage("Bad File", "Either the file provided is bad or this is not a valid RPK file.\n", ErrorType_Warn);
 			imGuiWindowInfo.saveData.targetType = NONE;
 			return;
 		}
@@ -5537,7 +5560,7 @@ void readOtherSupportedFile(int32_t type) {
 
 void readCaffFile() {
 	if (currentFileName == nullptr || currentFileName[0] == '\0') {
-		FireMessageF("A bad filename was passed into %s.\n", ErrorType_Error, __func__);
+		FireMessageF("Bad File", "A bad filename was passed into %s.\n", ErrorType_Error, __func__);
 		return;
 	}
 	FILE* fdart = fopen(currentFileName, "rb");
@@ -5569,7 +5592,7 @@ void readCaffFile() {
 		if (ret != 0)
 		{
 			CloseLoadingPromptWidget();
-			FireMessage("The file provided was compressed with xbcompress.\nPlease run the file through xbdecompress first.\n", ErrorType_Info);
+			FireMessage("XBCompressed File", "The file provided was compressed with xbcompress.\nPlease run the file through xbdecompress first.\n", ErrorType_Info);
 			return;
 		}
 		
@@ -5609,7 +5632,7 @@ void readCaffFile() {
 
 	if (caffMagic != 0x46464143) { 
 		CloseLoadingPromptWidget();
-		FireMessage("The file supplied is not a valid bundle file.\n", ErrorType_Warn);
+		FireMessage("Bad File", "The file supplied is not a valid bundle file.\n", ErrorType_Warn);
 		return; 
 	}
 
@@ -5688,7 +5711,7 @@ void readCaffFile() {
 					}
 				}
 				else {
-					FireMessage("The manifest file exists in this file but we failed to get it.\nAid values for most entries won't appear unless this has been loaded correctly.\nReloading the file may solve this issue.\n", ErrorType_Warn);
+					FireMessage("Failed To Load Manifest", "The manifest file exists in this file but we failed to get it.\nAid values for most entries won't appear unless this has been loaded correctly.\nReloading the file may solve this issue.\n", ErrorType_Warn);
 				}
 			}
 		}
@@ -5718,12 +5741,12 @@ void readCaffFile() {
 						PRINT("IDX %d\n", manifestFileIdx);
 
 						char* manifestSect = 0;
-						manifestSect = bundleFile.V40Bundle->getFileData(currentFileName, manifestFileIdx);
+						manifestSect = bundleFile.V40Bundle->getFileData(manifestFileIdx);
 						activeManifest->ReadManifest(manifestSect);
 					}
 				}
 				else {
-					FireMessage("The manifest file exists in this file but we failed to get it.\nAid values for most entries won't appear unless this has been loaded correctly.\nReloading the file may solve this issue.\n", ErrorType_Warn);
+					FireMessage("Failed To Load Manifest", "The manifest file exists in this file but we failed to get it.\nAid values for most entries won't appear unless this has been loaded correctly.\nReloading the file may solve this issue.\n", ErrorType_Warn);
 				}
 			}
 		}
@@ -5736,12 +5759,12 @@ void readCaffFile() {
 
 void writeStreamBundleFile(const char* fileName) {
 	if (currentFileName == nullptr || currentFileName[0] == '\0') {
-		FireMessageF("A bad filename was passed into %s.\n", ErrorType_Error, __func__);
+		FireMessageF("Bad Filename", "A bad filename was passed into %s.\n", ErrorType_Error, __func__);
 		return;
 	}
 
 	if (!bundleSetup.isDirty) {
-		printf("No changes have been made to the CAFF file.\n");
+		FireMessage("No File Changes", "No changes have been made to the CAFF file.\n", ErrorType_Info);
 	}
 
 	FILE* currentFile = fopen(currentFileName, "rb");
@@ -5766,16 +5789,16 @@ void writeStreamBundleFile(const char* fileName) {
 	if (newFile == nullptr) {
 		switch (errno) {
 		default:
-			printf("An unmanaged error has occured while attempting to open the CAFF file for writing. Error - %d\n", errno);
+			FireMessageF("Error Writing File", "An unmanaged error has occured while attempting to open the CAFF file for writing. Error - %d\n", ErrorType_Error, errno);
 			return;
 		case ENOENT:
-			printf("No such file or directory could be found... while attempting to open the active CAFF file for writing. This should never be able to be reached.\n");
+			FireMessage("Error Writing File", "No such file or directory could be found... while attempting to open the active CAFF file for writing. This should never be able to be reached.\n", ErrorType_Error);
 			return;
 		case EACCES:
-			printf("A permission denied error occured while attempting to open the CAFF file for writing. File might be set to read-only.\n");
+			FireMessage("Error Writing File", "A permission denied error occured while attempting to open the CAFF file for writing. File might be set to read-only.\n", ErrorType_Error);
 			return;
 		case EIO:
-			printf("An I/O error occured while attempting to open the CAFF file for writing.\n");
+			FireMessage("Error Writing File", "An I/O error occured while attempting to open the CAFF file for writing.\n", ErrorType_Error);
 			return;
 		}
 	}
@@ -5829,19 +5852,19 @@ void writeStreamBundleFile(const char* fileName) {
 	catch (int32_t e) {
 		switch (e) {
 		default:
-			printf("An unmanaged error has occured while attempting to write to the CAFF file. Error - %d\n", e);
+			FireMessageF("Error Writing File", "An unmanaged error has occured while attempting to write to the CAFF file. Error - %d\n", ErrorType_Error, e);
 			break;
 		case ENOENT:
-			printf("No such file or directory could be found... while attempting to write to the active CAFF file. This should never be able to be reached.\n");
+			FireMessage("Error Writing File", "No such file or directory could be found... while attempting to write to the active CAFF file. This should never be able to be reached.\n", ErrorType_Error);
 			break;
 		case EACCES:
-			printf("A permission denied error occured while attempting to write to the CAFF file. File might be set to read-only.\n");
+			FireMessage("Error Writing File", "A permission denied error occured while attempting to write to the CAFF file. File might be set to read-only.\n", ErrorType_Error);
 			break;
 		case EIO:
-			printf("An I/O error occured while attempting to write to the CAFF file.\n");
+			FireMessage("Error Writing File", "An I/O error occured while attempting to write to the CAFF file.\n", ErrorType_Error);
 			break;
 		case EINVAL:
-			printf("An invalid argument was passed to a function while attempting to write to the CAFF file.\n");
+			FireMessage("Error Writing File", "An invalid argument was passed to a function while attempting to write to the CAFF file.\n", ErrorType_Error);
 			break;
 		}
 	}
@@ -6156,6 +6179,11 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 	int32_t height = activeTex->headerSect.height;
 	
 	uint32_t format = activeTex->headerSect.format;
+
+	if (activeTex->headerSect.mipOffset != -1) {
+		width = width / 2;
+		height = height / 2;
+	}
 	
 	switch (format)
 	{
@@ -6163,15 +6191,15 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 	case D3DFMT_LIN_DXT1:
 		{
 			bpp = 2;
-			int32_t remainW = activeTex->headerSect.width % 128;
-			int32_t remainH = activeTex->headerSect.height % 128;
+			int32_t remainW = width % 128;
+			int32_t remainH = height % 128;
 			if (remainW != 0)
 			{
-				width = activeTex->headerSect.width + (128 - remainW);
+				width = width + (128 - remainW);
 			}
 			if (remainH != 0)
 			{
-				height = activeTex->headerSect.height + (128 - remainH);
+				height = height + (128 - remainH);
 			}
 		}
 	break;
@@ -6187,15 +6215,15 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 	case D3DFMT_LIN_DXN:
 		{
 			bpp = 1;
-			int32_t remainW = activeTex->headerSect.width % 128;
-			int32_t remainH = activeTex->headerSect.height % 128;
+			int32_t remainW = width % 128;
+			int32_t remainH = height % 128;
 			if (remainW != 0)
 			{
-				width = activeTex->headerSect.width + (128 - remainW);
+				width = width + (128 - remainW);
 			}
 			if (remainH != 0)
 			{
-				height = activeTex->headerSect.height + (128 - remainH);
+				height = height + (128 - remainH);
 			}
 		}
 	break;
@@ -6212,15 +6240,15 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 			{
 				multiple = 64;
 			}
-			int32_t remainW = activeTex->headerSect.width % multiple;
-			int32_t remainH = activeTex->headerSect.height % multiple;
+			int32_t remainW = width % multiple;
+			int32_t remainH = height % multiple;
 			if (remainW != 0)
 			{
-				width = activeTex->headerSect.width + (multiple - remainW);
+				width = width + (multiple - remainW);
 			}
 			if (remainH != 0)
 			{
-				height = activeTex->headerSect.height + (multiple - remainH);
+				height = height + (multiple - remainH);
 			}
 			printf("%d %d -> %d %d\n",remainW, remainH, width, height);
 			stbi_flip_vertically_on_write(false);
@@ -6263,7 +6291,9 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 		imgData = GetRawImageData_Xenon(texData, width, height, format);
 		
 		stbi_flip_vertically_on_write(false);
-		int32_t success = stbi_write_png(filePath, activeTex->headerSect.width, activeTex->headerSect.height, 4, imgData, width * 4);
+		int imageWidth = activeTex->headerSect.mipOffset == -1 ? activeTex->headerSect.width : activeTex->headerSect.width / 2;
+		int imageHeight = activeTex->headerSect.mipOffset == -1 ? activeTex->headerSect.height : activeTex->headerSect.height / 2;
+		int32_t success = stbi_write_png(filePath, imageWidth, imageHeight, 4, imgData, imageWidth * 4);
 
 		if (success == 1) {
 			PRINT("Image has been successfully exported.\n");
@@ -7153,30 +7183,66 @@ int32_t DetermineFileType(const char* fileName) {
 
 	FILE* file = fopen(fileName, "rb");
 
+	unsigned short val = 0;
+	fread(&val, 2, 1, file);
+
+	fseek(file, 0, SEEK_SET);
+
+	PRINT("%04X\n", val);
+
+	if (val == 0xF50F) { // Failsafe until we can reverse engineer the Xbox 360 specific compression.
+		fclose(file);
+		char* path = getenv("PATH");
+
+		int ret = 1;
+		// If we have the Xbox 360 SDK installed already, then we can fire off a command to decompress it through that for now (I do not supply it here.)
+		if (strstr(path, "Microsoft Xbox 360 SDK"))
+		{
+			char commandBuf[1024] = { 0 };
+			sprintf(commandBuf, "xbdecompress \"%s\" \"%s_decompressed\"", currentFileName, currentFileName);
+			ret = std::system(commandBuf);
+		}
+		printf("%d\n", ret);
+
+		// If we fail (or we just don't have the SDK installed) then end it here.
+		if (ret != 0)
+		{
+			CloseLoadingPromptWidget();
+			FireMessage("XBCompressed File", "The file provided was compressed with xbcompress.\nPlease run the file through xbdecompress first.\n", ErrorType_Info);
+			return SupportedFileType::NONE;
+		}
+
+		// If everything goes right, then switch to our new file and continue.
+		if (ret == 0)
+		{
+			strcat(currentFileName, "_decompressed");
+			file = fopen(currentFileName, "rb");
+		}
+	}
+
 	if(file == nullptr) return SupportedFileType::NONE;
 
 	int type = SupportedFileType::NONE;
-
-	char magic[4];
-	fread(magic, 1, 4, file);
 
 	// This should take priority over the bundle code.
 	if (strstr(fileName, "debug_hash.bin") != nullptr || strstr(fileName, "debug_pack.bin") != nullptr) {
 		return SupportedFileType::PINATA_DBBUNDLE;
 	}
 
+	char header[20];
+	fread(header, 1, 20, file);
+
 	// Preliminary Checks
-	if (magic[0] == 'C' && magic[1] == 'A' && magic[2] == 'F' && magic[3] == 'F') {
-		char version[16] = { 0 };
-		fread(version, 1, 16, file);
+	if (BundleSupport::IsValidBundleHeader(header)) {
 		fclose(file);
-		
-		if (strncmp(version, BUNDLEV26_VER, 16) == 0) return SupportedFileType::BUNDLEV26;
-		if (strncmp(version, BUNDLEV31_VER, 16) == 0) return SupportedFileType::BUNDLEV31;
-		if (strncmp(version, BUNDLEV36_VER, 16) == 0) return SupportedFileType::BUNDLEV36;
-		if (strncmp(version, BUNDLEV40_VER, 16) == 0) return SupportedFileType::BUNDLEV40;
-		FireMessageF("A CAFF header was found the version %s is not recognised.", ErrorType_Info, version);
-		return SupportedFileType::NONE; // We realistically don't need to do any further checks here.
+
+		return BundleSupport::GetVersionFromBundleHeader(header);
+	}	
+
+	if (LoctextFile::IsValidLoctextFile(header)) {
+		fclose(file);
+
+		return SupportedFileType::LOCTEXT;
 	}
 
 	// Do some additional checks if it isn't a regular bundle file.
@@ -7206,15 +7272,25 @@ int32_t DetermineFileType(const char* fileName) {
 	fseek(file, 0xC, SEEK_SET);
 	fread(&sectCount, 1, 4, file);
 
-	fclose(file);
-
 	if (sectCount == 2 && (valType > 0 && valType <= 29)) {
 		type = SupportedFileType::GHOUL_DEMAND;
 	}
 
-	valType = flipEndian(valType);
+	int32_t version = 0;
+	int32_t entrySize = 0;
 
-	if (valType == STREAMBUNDLE_IDENTIFIER_NOVVERSION || valType == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || valType == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION) {
+	fseek(file, 0, SEEK_SET);
+	fread(&version, 1, 4, file);
+	fread(&entrySize, 1, 4, file);
+
+	version = flipEndian(version);
+	entrySize = flipEndian(entrySize);
+
+	if ((version == STREAMBUNDLE_IDENTIFIER_NOVVERSION || version == STREAMBUNDLE_IDENTIFIER_SEPT18VERSION || version == STREAMBUNDLE_IDENTIFIER_SEPT20VERSION) && entrySize == 0xC) {
+		type = SupportedFileType::STREAMEDBUNDLE;
+	}
+
+	if (version == STREAMBUNDLE_IDENTIFIER_KS2VERSION && entrySize == 0x20) {
 		type = SupportedFileType::STREAMEDBUNDLE;
 	}
 
@@ -7225,7 +7301,7 @@ int32_t DetermineFileType(const char* fileName) {
 void DetermineAndLoadFileType(const char* fileName) {
 	if (fileName == nullptr || fileName[0] == '\0') {
 		CloseLoadingPromptWidget();
-		FireMessage("The given file does not appear to be a supported format.", ErrorType_Info);
+		FireMessage("Bad Filename", "The filename provided is bad.", ErrorType_Info);
 		return;
 	}
 
@@ -7233,8 +7309,13 @@ void DetermineAndLoadFileType(const char* fileName) {
 
 	if (type == SupportedFileType::NONE) {
 		CloseLoadingPromptWidget();
-		FireMessage("The given file does not appear to be a supported format.", ErrorType_Info);
+		FireMessage("Unsupported File", "The given file does not appear to be a supported format.", ErrorType_Info);
 		return;
+	}
+
+	// If we've identified a format, clear any active file and begin loading.
+	if (fileType != NONE) {
+		disposeAndCloseActiveFile();
 	}
 
 	SetupLoadingPromptWidget(PROMPTLOADINGFILE_GENERIC);
@@ -7244,10 +7325,16 @@ void DetermineAndLoadFileType(const char* fileName) {
 	if (type == SupportedFileType::PINATA_DBBUNDLE) {
 		const char* endPtr = strrchr(fileName, '\\');
 
-		if (endPtr == nullptr) return;
+		if (endPtr == nullptr) {
+			CloseLoadingPromptWidget();
+			FireMessage("Bad Filename", "The filename provided is likely relative. An absolute path is needed.", ErrorType_Warn);
+			return;
+		}
 
-		size_t strLen = endPtr - fileName;
-		strncpy(currentFileName, fileName, strLen);
+		size_t fileNameLen = strlen(endPtr + 1);
+		size_t pathLen = strlen(fileName) - fileNameLen;
+		strncpy(currentFileName, fileName, pathLen);
+		currentFileName[pathLen] = '\0';
 		printf("Given Path - %s\n", currentFileName);
 	}
 	else {
@@ -7271,6 +7358,30 @@ void DetermineAndLoadFileType(const char* fileName) {
 		return;
 	case SupportedFileType::FOLDER_GROUP:
 		std::thread(&readFolderLogicGroup, currentFileName).detach(); // Handles the folder group.
+		return;
+	case SupportedFileType::LOCTEXT:
+		FILE* currentFile = fopen(fileName, "rb");
+
+		if (ferror(currentFile) != 0) {
+			printf("Error occured while trying to open the file.\n");
+			return;
+		}
+
+		fseek(currentFile, 0L, SEEK_END);
+		int32_t length = ftell(currentFile);
+		fseek(currentFile, 0L, SEEK_SET);
+
+		char* data = (char*)malloc(length);
+		if (data == nullptr) {
+			printf("Error occured while trying to allocate memory.\n");
+			fclose(currentFile);
+			return;
+		}
+
+		fread(data, sizeof(char), length, currentFile);
+
+		fclose(currentFile);
+		std::thread(&readExternalLoctextFile, data).detach(); // Handles the folder group.
 		return;
 	}
 }
@@ -7313,8 +7424,5 @@ void processInput(GLFWwindow* window)
 void drop_callback(GLFWwindow* window, int path_count, const char* paths[]) {
 	if (path_count == 0) return;
 
-	if (fileType != NONE) {
-		disposeAndCloseActiveFile();
-	}
 	DetermineAndLoadFileType(paths[0]);
 }
