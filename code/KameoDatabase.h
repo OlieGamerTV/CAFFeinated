@@ -54,6 +54,7 @@ public:
 	KameoDBHeader header;
 	KameoDBFileTable fileTable;
 
+	bool isLoaded = false;
 	char* dbData = nullptr;
 
 	void ReadDatabaseFile(char* data, char byteswap);

@@ -1,5 +1,11 @@
-#pragma once
+#ifndef _PINATATEX
+#define _PINATATEX
 #include "D3DTex.h"
+#include "xbox_texture.h"
+
+#if _WIN32
+#pragma once
+#endif
 
 namespace Pinata {
 	static const char* dbTextureNameList[] = {
@@ -47,23 +53,42 @@ namespace Pinata {
 		dbTexture_Type_Array,
 		dbTexture_Type_MAX
 	};
-	
-	uint32_t ConvertVPFormatToXenonFormat(int32_t format)
+
+	uint32_t ConvertVPFormatToD3D8Format(int32_t format)
 	{
-		if (format == DXT1) return D3DFMT_DXT1;
-		if (format == DXT3) return D3DFMT_DXT3;
-		if (format == DXT5) return D3DFMT_DXT5;
-		if (format == A8R8G8B8) return D3DFMT_A8R8G8B8;
-		if (format == X8R8G8B8) return D3DFMT_LIN_X8R8G8B8;
-		if (format == LIN_A8R8G8B8) return D3DFMT_LIN_A8R8G8B8;
-		if (format == LIN_X8R8G8B8) return D3DFMT_LIN_X8R8G8B8;
-		if (format == L8) return D3DFMT_L8;
-		if (format == A8L8) return D3DFMT_A8L8;
-		if (format == R5G6B5) return D3DFMT_LIN_R5G6B5;
-		if (format == A4R4G4B4) return D3DFMT_A4R4G4B4;
-		if (format == DXN) return D3DFMT_DXN;
-		if (format == DXT3A) return D3DFMT_DXT3A;
-		if (format == G8R8) return D3DFMT_G8R8;
+		if (format == DXT1) return d3d8::D3DFMT_DXT1;
+		if (format == DXT3) return d3d8::D3DFMT_DXT3;
+		if (format == DXT5) return d3d8::D3DFMT_DXT5;
+		if (format == A8R8G8B8) return d3d8::D3DFMT_A8R8G8B8;
+		if (format == X8R8G8B8) return d3d8::D3DFMT_LIN_X8R8G8B8;
+		if (format == LIN_A8R8G8B8) return d3d8::D3DFMT_LIN_A8R8G8B8;
+		if (format == LIN_X8R8G8B8) return d3d8::D3DFMT_LIN_X8R8G8B8;
+		if (format == L8) return d3d8::D3DFMT_L8;
+		if (format == A8L8) return d3d8::D3DFMT_A8L8;
+		if (format == R5G6B5) return d3d8::D3DFMT_LIN_R5G6B5;
+		if (format == A4R4G4B4) return d3d8::D3DFMT_A4R4G4B4;
+
+		return d3d8::D3DFMT_UNKNOWN;
+	}
+	
+	uint32_t ConvertVPFormatToD3D9Format(int32_t format)
+	{
+		if (format == DXT1) return d3d9::D3DFMT_DXT1;
+		if (format == DXT3) return d3d9::D3DFMT_DXT3;
+		if (format == DXT5) return d3d9::D3DFMT_DXT5;
+		if (format == A8R8G8B8) return d3d9::D3DFMT_A8R8G8B8;
+		if (format == X8R8G8B8) return d3d9::D3DFMT_LIN_X8R8G8B8;
+		if (format == LIN_A8R8G8B8) return d3d9::D3DFMT_LIN_A8R8G8B8;
+		if (format == LIN_X8R8G8B8) return d3d9::D3DFMT_LIN_X8R8G8B8;
+		if (format == L8) return d3d9::D3DFMT_L8;
+		if (format == A8L8) return d3d9::D3DFMT_A8L8;
+		if (format == R5G6B5) return d3d9::D3DFMT_LIN_R5G6B5;
+		if (format == A4R4G4B4) return d3d9::D3DFMT_A4R4G4B4;
+		if (format == DXN) return d3d9::D3DFMT_DXN;
+		if (format == DXT3A) return d3d9::D3DFMT_DXT3A;
+		if (format == G8R8) return d3d9::D3DFMT_G8R8;
+
+		return d3d9::D3DFMT_UNKNOWN;
 	}
 	
 	struct dbTexture_s
@@ -99,3 +124,5 @@ namespace Pinata {
 		}
 	};
 }
+
+#endif

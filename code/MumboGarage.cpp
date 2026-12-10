@@ -150,7 +150,7 @@ static DarkPackageFile activeDarkPackageFile;
 static KameoDBFile activeKameoDBFile;
 
 // Conker File Types
-static ConkerTextureFile activeConkerTex;
+static ConkerTextureFile activeXboxTex;
 static ConkerPackage activeConkerPackage;
 
 static TextureFile* activeGhoulTex;
@@ -888,7 +888,7 @@ void exportFilesFromBundleRaw(int fileCount) {
 					int32_t fileInfoIDX = bundleFile.V31Bundle->GetMatchingFileInfoIdx(i + 1, s + 1);
 					if (fileInfoIDX == -1) break;
 
-					char* data = bundleFile.V31Bundle->getFileData(currentFileName, fileInfoIDX);
+					char* data = bundleFile.V31Bundle->getFileData(fileInfoIDX);
 
 					size_t written = fwrite(data, sizeof(char), bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[fileInfoIDX].size, writeFile);
 
@@ -1962,7 +1962,7 @@ void displaySpecialActionProperty() {
 				activeTex->pinataTexture.ReadTextureInfo(dataSect, bundleFile.V36Bundle->header.byteswapFlags);
 				activeTex->headerSect.width = activeTex->pinataTexture.width;
 				activeTex->headerSect.height = activeTex->pinataTexture.height;
-				activeTex->headerSect.format = Pinata::ConvertVPFormatToXenonFormat(activeTex->pinataTexture.format);
+				activeTex->headerSect.format = Pinata::ConvertVPFormatToD3D9Format(activeTex->pinataTexture.format);
 				activeTex->headerSect.numFrames = activeTex->pinataTexture.numFrames;
 				activeTex->isPinataTex = true;
 
@@ -1989,12 +1989,12 @@ void displaySpecialActionProperty() {
 
 		ImGui::SeparatorText("Texture Info");
 		if (!activeTex->isPinataTex) {
-			ImGui::Text("Format: %s (%08X)", GetXenonTextureFormatName(activeTex->headerSect.format), activeTex->headerSect.format);
+			ImGui::Text("Format: %s (%08X)", d3d9::GetTextureFormatName(activeTex->headerSect.format), activeTex->headerSect.format);
 			ImGui::Text("Width/Height: %d / %d", activeTex->headerSect.width, activeTex->headerSect.height);
 			ImGui::Text("Frame Count: %d", activeTex->headerSect.image);
 		}
 		else {
-			ImGui::Text("Format: %s (%08X)", GetXenonTextureFormatName(Pinata::ConvertVPFormatToXenonFormat(activeTex->pinataTexture.format)), activeTex->pinataTexture.format);
+			ImGui::Text("Format: %s (%08X)", d3d9::GetTextureFormatName(Pinata::ConvertVPFormatToD3D9Format(activeTex->pinataTexture.format)), activeTex->pinataTexture.format);
 			ImGui::Text("Width/Height: %d / %d", activeTex->pinataTexture.width, activeTex->pinataTexture.height);
 			ImGui::Text("FPS: %d", activeTex->pinataTexture.framesPerSecond);
 			ImGui::Text("Num Frames: %d", activeTex->pinataTexture.numFrames);
@@ -2303,7 +2303,7 @@ void displayActiveBundleV36Property() {
 				activeTex->pinataTexture.ReadTextureInfo(dataSect, bundleFile.V36Bundle->header.byteswapFlags);
 				activeTex->headerSect.width = activeTex->pinataTexture.width;
 				activeTex->headerSect.height = activeTex->pinataTexture.height;
-				activeTex->headerSect.format = Pinata::ConvertVPFormatToXenonFormat(activeTex->pinataTexture.format);
+				activeTex->headerSect.format = Pinata::ConvertVPFormatToD3D9Format(activeTex->pinataTexture.format);
 				activeTex->headerSect.numFrames = activeTex->pinataTexture.numFrames;
 				activeTex->isPinataTex = true;
 
@@ -2330,7 +2330,7 @@ void displayActiveBundleV36Property() {
 
 		ImGui::SeparatorText("Texture Info");
 		if (!activeTex->isPinataTex) {
-			ImGui::Text("Format: %s (%08X)", GetXenonTextureFormatName(activeTex->headerSect.format), activeTex->headerSect.format);
+			ImGui::Text("Format: %s (%08X)", d3d9::GetTextureFormatName(activeTex->headerSect.format), activeTex->headerSect.format);
 			ImGui::Text("Width/Height: %d / %d", activeTex->headerSect.width, activeTex->headerSect.height);
 			if (activeTex->headerSect.flags != 0 && (activeTex->headerSect.flags & 4) == 0) {
 				ImGui::Text("Frame Count: %d", activeTex->headerSect.image);
@@ -2340,7 +2340,7 @@ void displayActiveBundleV36Property() {
 			}
 		}
 		else {
-			ImGui::Text("Format: %s (%08X)", GetXenonTextureFormatName(Pinata::ConvertVPFormatToXenonFormat(activeTex->pinataTexture.format)), activeTex->pinataTexture.format);
+			ImGui::Text("Format: %s (%08X)", d3d9::GetTextureFormatName(Pinata::ConvertVPFormatToD3D9Format(activeTex->pinataTexture.format)), activeTex->pinataTexture.format);
 			ImGui::Text("Width/Height: %d / %d", activeTex->pinataTexture.width, activeTex->pinataTexture.height);
 			ImGui::Text("FPS: %d", activeTex->pinataTexture.framesPerSecond);
 			ImGui::Text("Num Frames: %d", activeTex->pinataTexture.numFrames);
@@ -2354,18 +2354,18 @@ void displayActiveBundleV36Property() {
 
 			switch (activeTex->headerSect.format)
 			{
-			case D3DFMT_DXT1:
-			case D3DFMT_LIN_DXT1:
-			case D3DFMT_DXT3:
-			case D3DFMT_LIN_DXT3:
-			case D3DFMT_DXT3A:
-			case D3DFMT_LIN_DXT3A:
-			case D3DFMT_DXT5:
-			case D3DFMT_LIN_DXT5:
-			case D3DFMT_DXT5A:
-			case D3DFMT_LIN_DXT5A:
-			case D3DFMT_DXN:
-			case D3DFMT_LIN_DXN:
+			case d3d9::D3DFMT_DXT1:
+			case d3d9::D3DFMT_LIN_DXT1:
+			case d3d9::D3DFMT_DXT3:
+			case d3d9::D3DFMT_LIN_DXT3:
+			case d3d9::D3DFMT_DXT3A:
+			case d3d9::D3DFMT_LIN_DXT3A:
+			case d3d9::D3DFMT_DXT5:
+			case d3d9::D3DFMT_LIN_DXT5:
+			case d3d9::D3DFMT_DXT5A:
+			case d3d9::D3DFMT_LIN_DXT5A:
+			case d3d9::D3DFMT_DXN:
+			case d3d9::D3DFMT_LIN_DXN:
 			{
 				int32_t remainW = width % 128;
 				int32_t remainH = height % 128;
@@ -2379,12 +2379,12 @@ void displayActiveBundleV36Property() {
 				}
 			}
 			break;
-			case D3DFMT_A8R8G8B8:
-			case D3DFMT_LIN_A8R8G8B8:
-			case D3DFMT_A8B8G8R8:
-			case D3DFMT_LIN_A8B8G8R8:
-			case D3DFMT_X8R8G8B8:
-			case D3DFMT_LIN_X8R8G8B8:
+			case d3d9::D3DFMT_A8R8G8B8:
+			case d3d9::D3DFMT_LIN_A8R8G8B8:
+			case d3d9::D3DFMT_A8B8G8R8:
+			case d3d9::D3DFMT_LIN_A8B8G8R8:
+			case d3d9::D3DFMT_X8R8G8B8:
+			case d3d9::D3DFMT_LIN_X8R8G8B8:
 			{
 				int multiple = 16;
 				if (!activeTex->isPinataTex)
@@ -2613,8 +2613,12 @@ void displayActiveBundleV40Property() {
 		}
 		if (ImGui::BeginPopup(popupID)) {
 			if (ImGui::Button("Export Section")) {
-				char* activeSect = 0;
-				activeSect = bundleFile.V40Bundle->getFileData(idx);
+				char* activeSect = bundleFile.V40Bundle->getFileData(idx);
+
+				if (activeSect == nullptr) {
+					FireMessageF("Export Error", "Failed to obtain %s for the file %s.", ErrorType_Error, label, lbl);
+					break;
+				}
 
 				char file[1024];
 				memset(file, 0, 1024);
@@ -2670,6 +2674,10 @@ void displayActiveBundleV40Property() {
 
 	ImGui::SeparatorText("File Options");
 
+	if (type == -1 && assetType != 133) {
+		type = assetType;
+	}
+
 	if (type != -1) {
 		ImGui::Text("Type: %s", kinectSports_AssetArray[type]);
 	}
@@ -2680,10 +2688,12 @@ void displayActiveBundleV40Property() {
 			int idx = bundleFile.V40Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
 			char* activeSect = bundleFile.V40Bundle->getFileData(idx);
 
-			SetupLoadingPromptWidget("Currently loading the loctext file. Please wait.");
-			printf("Loading loctext from file \"%s\".\n", lbl);
-			std::thread(&readLoctextFile, activeSect, bundleFile.V40Bundle->header.byteswapFlags).detach();
-			AssignLoctextFilename(lbl);
+			if (activeSect != nullptr) {
+				SetupLoadingPromptWidget("Currently loading the loctext file. Please wait.");
+				printf("Loading loctext from file \"%s\".\n", lbl);
+				std::thread(&readLoctextFile, activeSect, bundleFile.V40Bundle->header.byteswapFlags).detach();
+				AssignLoctextFilename(lbl);
+			}
 		}
 	}
 		break;
@@ -2692,16 +2702,18 @@ void displayActiveBundleV40Property() {
 			int idx = bundleFile.V40Bundle->getFileInfoIdxFromFileIdx(fileId, 0);
 			char* activeSect = bundleFile.V40Bundle->getFileData(idx);
 
-			if (activeScript != nullptr) {
-				free(activeScript);
-				activeScript = nullptr;
+			if (activeSect != nullptr) {
+				if (activeScript != nullptr) {
+					free(activeScript);
+					activeScript = nullptr;
+				}
+
+				PRINT("Loading script from file \"%s\"\n", lbl);
+				activeScript = (Script*)malloc(bundleFile.V40Bundle->sectionTable.fileInfos[idx].size);
+				activeScript->ReadScript(activeSect);
+
+				imGuiWindowInfo.showScriptEditor = true;
 			}
-
-			PRINT("Loading script from file \"%s\"\n", lbl);
-			activeScript = (Script*)malloc(bundleFile.V40Bundle->sectionTable.fileInfos[idx].size);
-			activeScript->ReadScript(activeSect);
-
-			imGuiWindowInfo.showScriptEditor = true;
 		}
 	}
 		break;
@@ -2741,7 +2753,7 @@ void displayActiveBundleV31Property() {
 		ImGui::SameLine();
 		if (ImGui::Button(bundleFile.V31Bundle->sectionEntries[i].sectionType)) {
 			int32_t currentIdx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, i + 1);
-			char* activeSect = bundleFile.V31Bundle->getFileData(NULL, currentIdx);
+			char* activeSect = bundleFile.V31Bundle->getFileData(currentIdx);
 
 			writeDataToFile("export", bundleFile.V31Bundle->sectionEntries[i].sectionType, activeSect, bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[currentIdx].size);
 		}
@@ -2749,429 +2761,150 @@ void displayActiveBundleV31Property() {
 	}
 	ImGui::PopID();
 
-	if (bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable == 0) return; // no files for u
+	// Getting rid of this for now as we're no longer relying on the filename (Shouldn't be entirely relying on the filename anyways)
+	//if (bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable == 0) return; // no files for u 
 
-	char filename[256];
-	char* aidPtr = nullptr;
-	if (fileId < bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable) {
-		aidPtr = strstr(bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], "aid\\");
-	}
-	
-	int32_t type = V31_Unknown;
+	switch (assetType) {
+	case V31_Texture: {
+		ImGui::SeparatorText("File Options");
+		// If we've loaded up a new file, refresh the display.
+		if (activeXboxTex.refresh) {
+			int32_t currentIdx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 1);
+			char* dataSect = bundleFile.V31Bundle->getFileData(currentIdx);
 
-	if (strncmp(bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId] + 3, "packagedata", 11) == 0) {
-		type = V31_PDZPackage;
-	}
-
-	if (aidPtr != nullptr && type == V31_Unknown) {
-		if (strncmp(aidPtr + 4, "text", 4) == 0 || strncmp(aidPtr + 4, "strings", 7) == 0) {
-			type = V31_Text;
-		}
-		if (strncmp(aidPtr + 4, "texture", 7) == 0) {
-			type = V31_Texture;
-		}
-
-		if (strstr(aidPtr, ".tga") != nullptr) {
-			type = V31_Texture;
-		}
-	}
-
-	switch (type) {
-	case V31_Texture:
-		if (fileId != -1) {
-			ImGui::SeparatorText("File Options");
-			// If we've loaded up a new file, refresh the display.
-			if (activeConkerTex.refresh) {
-				int32_t currentIdx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 1);
-				char* dataSect = bundleFile.V31Bundle->getFileData(NULL, currentIdx);
-				
-				if (strcmp(dataSect, "texture") == 0) {
-					if (strcmp(dataSect + 7, "04.05.05.0032") == 0) {
-						activeConkerTex.ParseTextureHeader(dataSect + 0x18, bundleFile.V31Bundle->header.byteswapFlags); // Perfect Dark Zero
-					}
-					else {
-						activeConkerTex.ParseTextureHeader(dataSect + 0x20, bundleFile.V31Bundle->header.byteswapFlags); // Conker: Live & Reloaded
-					}
+			if (strncmp(dataSect, "texture", 8) == 0) {
+				if (strncmp(dataSect + 8, "04.05.05.0032", 0x10) == 0) {
+					activeXboxTex.ParseTextureHeader(dataSect + 0x18, bundleFile.V31Bundle->header.byteswapFlags); // Perfect Dark Zero
 				}
 				else {
-					activeConkerTex.ParseTextureHeader(dataSect, bundleFile.V31Bundle->header.byteswapFlags);
+					activeXboxTex.ParseTextureHeader(dataSect + 0x20, bundleFile.V31Bundle->header.byteswapFlags); // Conker: Live & Reloaded
+				}
+			}
+			else {
+				activeXboxTex.ParseTextureHeader(dataSect, bundleFile.V31Bundle->header.byteswapFlags);
+			}
+
+			int32_t currentGpuIdx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 2);
+			char* gpuSect = bundleFile.V31Bundle->getFileData(currentGpuIdx);
+
+			if (strncmp(dataSect, "texture", 8) == 0 && strncmp(dataSect + 8, "04.05.05.0032", 0x10) != 0) {
+				ReadConkerLiveReloadedTexture(gpuSect);
+			}
+
+			activeXboxTex.refresh = false;
+
+			free(dataSect);
+			free(gpuSect);
+		}
+
+		if (ImGui::Button("Export Texture")) {
+			char* outPath;
+			char filePath[2048];
+
+			if (NFD_PickFolderU8(&outPath, "fileName") == NFD_OKAY) {
+				memset(filePath, 0, 2048);
+
+				if (fileId < bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable) {
+					char* name = strrchr(bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], '\\');
+					sprintf(filePath, "%s\\%s.png", outPath, name + 1);
+				}
+				else {
+					sprintf(filePath, "%s\\exported_image.png", outPath);
 				}
 
 				int32_t currentGpuIdx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 2);
-				char* gpuSect = bundleFile.V31Bundle->getFileData(NULL, currentGpuIdx);
+				char* texData = bundleFile.V31Bundle->getFileData(currentGpuIdx);
 
-				if (strcmp(dataSect, "texture") == 0 && strcmp(dataSect + 7, "04.05.05.0032") != 0) {
-					ReadConkerLiveReloadedTexture(gpuSect);
+				unsigned char* imgData = nullptr;
+				if (bundleFile.V31Bundle->header.byteswapFlags) {
+					imgData = GetRawImageData_Xenon(texData, activeXboxTex.header.width, activeXboxTex.header.height, activeXboxTex.header.format);
+				}
+				else {
+					imgData = GetRawImageData_Base(texData, activeXboxTex.header.width, activeXboxTex.header.height, activeXboxTex.header.format);
 				}
 
-				activeConkerTex.refresh = false;
+				if (activeXboxTex.header.format == d3d8::D3DFMT_B8G8R8A8 || activeXboxTex.header.format == d3d8::D3DFMT_LIN_B8G8R8A8) {
+					stbi__bgra_to_rgba(imgData, activeXboxTex.header.width, activeXboxTex.header.height, 4);
+				}
 
-				free(dataSect);
-				free(gpuSect);
-			}
+				if (imgData != nullptr) {
+					int32_t success = stbi_write_png(filePath, activeXboxTex.header.width, activeXboxTex.header.height, 4, imgData, activeXboxTex.header.width * 4);
 
-			if (ImGui::Button("Export Texture")) {
-				char* outPath;
-				char filePath[2048];
-
-				if (NFD_PickFolderU8(&outPath, "fileName") == NFD_OKAY) {
-					memset(filePath, 0, 2048);
-
-					if (fileId < bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable) {
-						char* name = strrchr(bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], '\\');
-						sprintf(filePath, "%s\\%s.png", outPath, name + 1);
+					if (success != 0) {
+						printf("Image has been successfully exported.\n");
 					}
 					else {
-						sprintf(filePath, "%s\\exported_image.png", outPath);
+						printf("An error occured while trying to export the image.\n");
 					}
-
-					int32_t currentGpuIdx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 2);
-					char* texData = bundleFile.V31Bundle->getFileData(NULL, currentGpuIdx);
-
-					unsigned char* imgData = nullptr;
-					if (bundleFile.V31Bundle->header.byteswapFlags) {
-						imgData = GetRawImageData_Xenon(texData, activeConkerTex.header.width, activeConkerTex.header.height, activeConkerTex.header.format);
-					}
-					else {
-						imgData = GetRawImageData_Base(texData, activeConkerTex.header.width, activeConkerTex.header.height, activeConkerTex.header.format);
-					}
-
-					if (activeConkerTex.header.format == XboxTexFormat::B8G8R8A8) {
-						stbi__bgra_to_rgba(imgData, activeConkerTex.header.width, activeConkerTex.header.height, 4);
-					}
-
-					if (imgData != nullptr) {
-						int32_t success = stbi_write_png(filePath, activeConkerTex.header.width, activeConkerTex.header.height, 4, imgData, activeConkerTex.header.width * 4);
-
-						if (success != 0) {
-							printf("Image has been successfully exported.\n");
-						}
-						else {
-							printf("An error occured while trying to export the image.\n");
-						}
-					}
-					else {
-						printf("An error occured while trying to parse the image data.\n");
-					}
-
-					free(texData);
-					free(imgData);
+				}
+				else {
+					printf("An error occured while trying to parse the image data.\n");
 				}
 
+				free(texData);
+				free(imgData);
 			}
 
-			ImGui::SeparatorText("Texture Info");
-			if (bundleFile.V31Bundle->header.byteswapFlags) {
-				ImGui::Text("Format: 0x%02X (%s)", activeConkerTex.header.format, GetXenonTextureFormatName(activeConkerTex.header.format));
-				ImGui::Text("Width/Height: %d / %d", activeConkerTex.header.width, activeConkerTex.header.height);
-			}
-			else {
-				ImGui::Text("Format: 0x%02X (%s)", activeConkerTex.header.format, GetXboxTextureFormatName(activeConkerTex.header.format));
-				ImGui::Text("Width/Height: %d / %d", activeConkerTex.header.width, activeConkerTex.header.height);
-			}
-			ImGui::SeparatorText("Texture View");
+		}
 
-			if (tempTexInt != -1) {
-				int32_t width = activeConkerTex.header.width;
-				int32_t height = activeConkerTex.header.height;
+		ImGui::SeparatorText("Texture Info");
+		if (bundleFile.V31Bundle->header.byteswapFlags) {
+			ImGui::Text("Format: 0x%02X (%s)", activeXboxTex.header.format, d3d9::GetTextureFormatName(activeXboxTex.header.format));
+			ImGui::Text("Width/Height: %d / %d", activeXboxTex.header.width, activeXboxTex.header.height);
+		}
+		else {
+			ImGui::Text("Format: 0x%02X (%s)", activeXboxTex.header.format, d3d8::GetTextureFormatName(activeXboxTex.header.format));
+			ImGui::Text("Width/Height: %d / %d", activeXboxTex.header.width, activeXboxTex.header.height);
+		}
+		ImGui::SeparatorText("Texture View");
 
-				if (activeConkerTex.header.width > 128 || activeConkerTex.header.height > 128) {
-					width = activeConkerTex.header.width / 2;
-					height = activeConkerTex.header.height / 2;
-				}
+		if (tempTexInt != -1) {
+			int32_t width = activeXboxTex.header.width;
+			int32_t height = activeXboxTex.header.height;
 
-				if (activeConkerTex.header.width > 256 || activeConkerTex.header.height > 256) {
-					width = activeConkerTex.header.width / 4;
-					height = activeConkerTex.header.height / 4;
-				}
-				ImGui::Image(tempTexInt, ImVec2(width, height));
+			if (activeXboxTex.header.width > 128 || activeXboxTex.header.height > 128) {
+				width = activeXboxTex.header.width / 2;
+				height = activeXboxTex.header.height / 2;
 			}
+
+			if (activeXboxTex.header.width > 256 || activeXboxTex.header.height > 256) {
+				width = activeXboxTex.header.width / 4;
+				height = activeXboxTex.header.height / 4;
+			}
+			ImGui::Image(tempTexInt, ImVec2(width, height));
+		}
 		}
 		break;
 	case V31_ConkerText:
-	case V31_Text:
-		if (fileId != -1) {
-			ImGui::SeparatorText("File Options");
-			if (ImGui::Button("Load Localization Text")) {
-				char* activeSect = bundleFile.V31Bundle->getSectionData(0);
-
-				SetupLoadingPromptWidget("Currently loading the loctext file. Please wait.");
-				std::thread(&readLoctextFile, activeSect, bundleFile.V31Bundle->header.byteswapFlags).detach();
-				AssignLoctextFilename(filename);
-				//getLoctextWindowParams()->activeLoctext->startEndianness = bundleFile.V31Bundle->header.byteswapFlags;
-			}
-		}
-		break;
-	case V31_PDZPackage:
-		if (fileId != -1) {
-			ImGui::SeparatorText("File Options");
-			char lbl[1024];
-			char* ptr = strrchr(bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], '\\');
-			if (ptr != NULL) {
-				strcpy(lbl, ptr + 1);
-			}
-			else {
-				strcpy(lbl, bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId]);
-			}
-
-			float pos = ImGui::GetCursorPosY();
-
-			ImGui::Text("Filename: ");
-			ImGui::SameLine(0, -0.25f);
-			ImGui::SetCursorPosY(pos - 3);
-			ImGui::InputText("##xxlbl", lbl, ImGuiInputTextFlags_ReadOnly);
-
-			if (ptr != NULL) {
-				char path[1024];
-				int32_t len = ptr - bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId];
-				memset(path, 0, 1024);
-
-				strncpy(path, bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], len);
-
-				pos = ImGui::GetCursorPosY();
-
-				ImGui::SetCursorPosY(pos + 3);
-				ImGui::Text("Filepath: ");
-				ImGui::SameLine(0, -0.25f);
-				ImGui::SetCursorPosY(pos);
-				ImGui::InputText("##xxpath", path, ImGuiInputTextFlags_ReadOnly);
-			}
-
-			ImGui::SeparatorText("Export Options");
-			if (fileId == 0) {
-				ImGui::Text("Export Dark Package Contents:");
-
-				if (ImGui::Button("Export")) {
-					int32_t fileIDX = -1;
-
-					char* outPath;
-
-					if (NFD_PickFolderU8(&outPath, "fileName") == NFD_OKAY) {
-						char lbl[1024];
-						char type[32];
-
-						SetupLoadingBarPromptWidget("Exporting Dark Package Contents...", activeDarkPackageFile.header.numOfFiles);
-
-						if ((fileIDX = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 1)), fileIDX != -1) {
-							char* activeSect = bundleFile.V31Bundle->getFileData(NULL, fileIDX);
-
-							for (int32_t i = 0; i < activeDarkPackageFile.header.numOfFiles; i++) {
-								int32_t size = 0;
-								if (activeDarkPackageFile.fileTable.entries[i].dataOffset != 0 && i + 1 >= activeDarkPackageFile.header.numOfFiles) {
-									size = bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[fileIDX].size - activeDarkPackageFile.fileTable.entries[i].dataOffset;
-								}
-								if (activeDarkPackageFile.fileTable.entries[i].dataOffset != 0 && i + 1 < activeDarkPackageFile.header.numOfFiles) {
-									size = activeDarkPackageFile.fileTable.entries[i + 1].nameOffset - activeDarkPackageFile.fileTable.entries[i].dataOffset;
-								}
-
-								char* buf = new char[size];
-
-								memcpy(buf, activeSect + activeDarkPackageFile.fileTable.entries[i].dataOffset, size);
-
-								char* nameBuffer = new char[MAX_PATH];
-
-								//activeDarkPackageFile.fileTable.fileNames[i]
-
-								sprintf(nameBuffer, "%s\\", outPath);
-
-								char* charBuffer = new char[1024];
-								strcpy(charBuffer, activeDarkPackageFile.fileTable.fileNames[i]);
-
-								char* tok = strtok(charBuffer, "_");
-
-								while (tok != NULL) {
-									strcat(nameBuffer, tok);
-									std::filesystem::create_directory(nameBuffer);
-
-									strcat(nameBuffer, "\\");
-									tok = strtok(NULL, "_");
-								}
-
-								strcpy(charBuffer, activeDarkPackageFile.fileTable.fileNames[i]);
-								char* xmlPtr = strtok(charBuffer, "_");
-								xmlPtr = strtok(NULL, "_");
-
-								sprintf(nameBuffer, "%sdefault.%s.bin", nameBuffer, xmlPtr);
-
-								FILE* writeFile = fopen(nameBuffer, "wb");
-
-								if (writeFile == NULL) {
-									printf("An error occured while creating the output file (%s).\n", buf);
-									return;
-								}
-
-								size_t written = fwrite(buf, sizeof(char), size, writeFile);
-
-								if (written != size) {
-									printf("An error occured while writing data to output file.\n");
-								}
-
-								int32_t flush = fflush(writeFile);
-
-								if (flush != 0) {
-									printf("An error occured while flushing data to output file.\n");
-								}
-
-								fclose(writeFile);
-
-								delete[] charBuffer;
-								delete[] nameBuffer;
-								delete[] buf;
-							}
-
-							free(activeSect);
-						}
-					}
-
-					CloseLoadingBarPromptWidget();
-				}
-			}
-
-			ImGui::Text("Export Full File:");
-			ImGui::SameLine();
-
-			if (ImGui::Button("Export All Sections")) {
-				int32_t fullFileSize = bundleFile.V31Bundle->GetTotalSizeOfContainedFile(fileId + 1);
-				char* fullSect = (char*)malloc(fullFileSize);
-
-				int32_t activeOffset = 0;
-				for (int32_t i = 0; i < bundleFile.V31Bundle->header.numSectionTypes; i++) {
-					int32_t idx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileId + 1, i + 1);
-
-					if (idx == -1) break;
-
-					char* activeSect = bundleFile.V31Bundle->getFileData(NULL, idx);
-					memcpy(fullSect + activeOffset, activeSect, bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[idx].size);
-					activeOffset += bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[idx].size;
-
-					free(activeSect);
-				}
-
-				writeDataToFile(lbl, "", fullSect, fullFileSize);
-
-				free(fullSect);
-			}
-
-			pos = ImGui::GetCursorPosY();
-			ImGui::SetCursorPosY(pos - 5);
-			ImGui::Text("or");
-
-			ImGui::Text("Export Individual Sections:");
-
-			for (int32_t i = 0; i < bundleFile.V31Bundle->header.numSectionTypes; i++) {
-				int32_t fileIDX = -1;
-				if ((fileIDX = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, i + 1)), fileIDX == -1) {
-					continue;
-				}
-
-				ImGui::PushID(i);
-				ImGui::SameLine();
-
-				if (ImGui::Button(bundleFile.V31Bundle->sectionEntries[i].sectionType)) {
-					char* activeSect = bundleFile.V31Bundle->getFileData(NULL, fileIDX);
-
-					writeDataToFile(lbl, bundleFile.V31Bundle->sectionEntries[i].sectionType, activeSect, bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[fileIDX].size);
-				}
-
-				ImGui::PopID();
-			}
-		}
-		break;
-	case V31_KameoDB:
-		if (fileId != -1) {
-			ImGui::SeparatorText("File Options");
-			char lbl[1024];
-			char lblpath[1024];
-			char* ptr = strrchr(activeKameoDBFile.fileTable.fileNames[fileId], '\\');
-			if (ptr != NULL) {
-				strcpy(lbl, ptr + 1);
-
-				int32_t offs = ptr - activeKameoDBFile.fileTable.fileNames[fileId];
-				strncpy_s(lblpath, 1024, activeKameoDBFile.fileTable.fileNames[fileId], offs);
-			}
-			else {
-				strcpy(lbl, activeKameoDBFile.fileTable.fileNames[fileId]);
-			}
-
-			float pos = ImGui::GetCursorPosY();
-
-			ImGui::Text("Filename: ");
-			ImGui::SameLine(0, -0.25f);
-			ImGui::SetCursorPosY(pos - 3);
-			ImGui::InputText("##xxlbl", lbl, ImGuiInputTextFlags_ReadOnly);
-
-			pos = ImGui::GetCursorPosY();
-
-			ImGui::SetCursorPosY(pos + 3);
-			ImGui::Text("Aid Hash: ");
-			ImGui::SameLine(0, -0.25f);
-			ImGui::SetCursorPosY(pos);
-			ImGui::InputScalar("##xxhash", ImGuiDataType_U32, &activeKameoDBFile.fileTable.hashEntries[fileId].hash, 0, 0, "%08X", ImGuiInputTextFlags_ReadOnly);
-		}
-		break;
-	}
-}
-
-void displayActiveBundleV26Property() {
-
-	ImGui::SeparatorText("Bundle Information");
-
-	switch (bundleFile.V26Bundle->type) {
-	case V31_Texture:
-		ImGui::Text("Type: Texture");
-		break;
-	case V31_ConkerText:
-		ImGui::Text("Type: Text Bank (Conker L&R)");
-		break;
-	case V31_Text:
-		ImGui::Text("Type: Text Bank");
-		break;
-	case V31_PDZPackage:
-		ImGui::Text("Type: Perfect Dark Zero Package");
-		break;
-	case V31_KameoDB:
-		ImGui::Text("Type: Kameo Database");
-		break;
-	}
-
-	int32_t idData = 0;
-
-	ImGui::Text("Export Available Sections:");
-
-	ImGui::PushID("export");
-	for (int32_t i = 0; i < bundleFile.V26Bundle->header.numSectionTypes; i++) {
-		ImGui::PushID(i);
-		ImGui::SameLine();
-		if (ImGui::Button(bundleFile.V26Bundle->sectionEntries[i].sectionName)) {
-			char* activeSect = bundleFile.V26Bundle->getSectionData(i);
-
-			writeDataToFile("export", bundleFile.V26Bundle->sectionEntries[i].sectionName, activeSect, bundleFile.V26Bundle->sectionEntries[i].size);
-		}
-		ImGui::PopID();
-	}
-	ImGui::PopID();
-
-	char filename[256];
-#if _WIN32
-	char* end = strrchr(currentFileName, '\\');
-#else
-	char* end = strrchr(currentFileName, '/');
-#endif
-	int32_t strLen = strlen(currentFileName);
-	int32_t remainLeft = strLen - (end - currentFileName);
-
-	strncpy(filename, end + 1, remainLeft);
-
-	if (fileId != -1) {
+	case V31_Text: {
 		ImGui::SeparatorText("File Options");
+		if (ImGui::Button("Load Localization Text")) {
+			char* activeSect = bundleFile.V31Bundle->getSectionData(0);
 
+			SetupLoadingPromptWidget("Currently loading the loctext file. Please wait.");
+			std::thread(&readLoctextFile, activeSect, bundleFile.V31Bundle->header.byteswapFlags).detach();
+			if (bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable != 0) {
+				char filename[128] = { 0 };
+				strncpy(filename, bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], 127);
+				AssignLoctextFilename("default.str");
+			}
+			else {
+				AssignLoctextFilename("default.str");
+			}
+			//getLoctextWindowParams()->activeLoctext->startEndianness = bundleFile.V31Bundle->header.byteswapFlags;
+		}
+		}
+		break;
+	case V31_PDZPackage: {
+
+		ImGui::SeparatorText("File Options");
 		char lbl[1024];
-		char* ptr = strrchr(bundleFile.V26Bundle->fileInfoTable.debugTable.fileNames[fileId], '\\');
+		char* ptr = strrchr(bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], '\\');
 		if (ptr != NULL) {
 			strcpy(lbl, ptr + 1);
 		}
 		else {
-			strcpy(lbl, bundleFile.V26Bundle->fileInfoTable.debugTable.fileNames[fileId]);
+			strcpy(lbl, bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId]);
 		}
 
 		float pos = ImGui::GetCursorPosY();
@@ -3181,44 +2914,296 @@ void displayActiveBundleV26Property() {
 		ImGui::SetCursorPosY(pos - 3);
 		ImGui::InputText("##xxlbl", lbl, ImGuiInputTextFlags_ReadOnly);
 
-		ImGui::Text("Export Available Sections:");
+		if (ptr != NULL) {
+			char path[1024];
+			int32_t len = ptr - bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId];
+			memset(path, 0, 1024);
 
-		for (int32_t i = 0; i < bundleFile.V26Bundle->header.numSectionTypes; i++) {
+			strncpy(path, bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[fileId], len);
+
+			pos = ImGui::GetCursorPosY();
+
+			ImGui::SetCursorPosY(pos + 3);
+			ImGui::Text("Filepath: ");
+			ImGui::SameLine(0, -0.25f);
+			ImGui::SetCursorPosY(pos);
+			ImGui::InputText("##xxpath", path, ImGuiInputTextFlags_ReadOnly);
+		}
+
+		ImGui::SeparatorText("Export Options");
+		if (fileId == 0) {
+			ImGui::Text("Export Dark Package Contents:");
+
+			if (ImGui::Button("Export")) {
+				int32_t fileIDX = -1;
+
+				char* outPath;
+
+				if (NFD_PickFolderU8(&outPath, "fileName") == NFD_OKAY) {
+					char lbl[1024];
+					char type[32];
+
+					SetupLoadingBarPromptWidget("Exporting Dark Package Contents...", activeDarkPackageFile.header.numOfFiles);
+
+					if ((fileIDX = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, 1)), fileIDX != -1) {
+						char* activeSect = bundleFile.V31Bundle->getFileData(fileIDX);
+
+						for (int32_t i = 0; i < activeDarkPackageFile.header.numOfFiles; i++) {
+							int32_t size = 0;
+							if (activeDarkPackageFile.fileTable.entries[i].dataOffset != 0 && i + 1 >= activeDarkPackageFile.header.numOfFiles) {
+								size = bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[fileIDX].size - activeDarkPackageFile.fileTable.entries[i].dataOffset;
+							}
+							if (activeDarkPackageFile.fileTable.entries[i].dataOffset != 0 && i + 1 < activeDarkPackageFile.header.numOfFiles) {
+								size = activeDarkPackageFile.fileTable.entries[i + 1].nameOffset - activeDarkPackageFile.fileTable.entries[i].dataOffset;
+							}
+
+							char* buf = new char[size];
+
+							memcpy(buf, activeSect + activeDarkPackageFile.fileTable.entries[i].dataOffset, size);
+
+							char* nameBuffer = new char[MAX_PATH];
+
+							//activeDarkPackageFile.fileTable.fileNames[i]
+
+							sprintf(nameBuffer, "%s\\", outPath);
+
+							char* charBuffer = new char[1024];
+							strcpy(charBuffer, activeDarkPackageFile.fileTable.fileNames[i]);
+
+							char* tok = strtok(charBuffer, "_");
+
+							while (tok != NULL) {
+								strcat(nameBuffer, tok);
+								std::filesystem::create_directory(nameBuffer);
+
+								strcat(nameBuffer, "\\");
+								tok = strtok(NULL, "_");
+							}
+
+							strcpy(charBuffer, activeDarkPackageFile.fileTable.fileNames[i]);
+							char* xmlPtr = strtok(charBuffer, "_");
+							xmlPtr = strtok(NULL, "_");
+
+							sprintf(nameBuffer, "%sdefault.%s.bin", nameBuffer, xmlPtr);
+
+							FILE* writeFile = fopen(nameBuffer, "wb");
+
+							if (writeFile == NULL) {
+								printf("An error occured while creating the output file (%s).\n", buf);
+								return;
+							}
+
+							size_t written = fwrite(buf, sizeof(char), size, writeFile);
+
+							if (written != size) {
+								printf("An error occured while writing data to output file.\n");
+							}
+
+							int32_t flush = fflush(writeFile);
+
+							if (flush != 0) {
+								printf("An error occured while flushing data to output file.\n");
+							}
+
+							fclose(writeFile);
+
+							delete[] charBuffer;
+							delete[] nameBuffer;
+							delete[] buf;
+						}
+
+						free(activeSect);
+					}
+				}
+
+				CloseLoadingBarPromptWidget();
+			}
+		}
+
+		ImGui::Text("Export Full File:");
+		ImGui::SameLine();
+
+		if (ImGui::Button("Export All Sections")) {
+			int32_t fullFileSize = bundleFile.V31Bundle->GetTotalSizeOfContainedFile(fileId + 1);
+			char* fullSect = (char*)malloc(fullFileSize);
+
+			int32_t activeOffset = 0;
+			for (int32_t i = 0; i < bundleFile.V31Bundle->header.numSectionTypes; i++) {
+				int32_t idx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileId + 1, i + 1);
+
+				if (idx == -1) break;
+
+				char* activeSect = bundleFile.V31Bundle->getFileData(idx);
+				memcpy(fullSect + activeOffset, activeSect, bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[idx].size);
+				activeOffset += bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[idx].size;
+
+				free(activeSect);
+			}
+
+			writeDataToFile(lbl, "", fullSect, fullFileSize);
+
+			free(fullSect);
+		}
+
+		pos = ImGui::GetCursorPosY();
+		ImGui::SetCursorPosY(pos - 5);
+		ImGui::Text("or");
+
+		ImGui::Text("Export Individual Sections:");
+
+		for (int32_t i = 0; i < bundleFile.V31Bundle->header.numSectionTypes; i++) {
 			int32_t fileIDX = -1;
-			if ((fileIDX = bundleFile.V26Bundle->GetMatchingFileInfoIdx(fileIdx, i + 1)), fileIDX == -1) {
+			if ((fileIDX = bundleFile.V31Bundle->GetMatchingFileInfoIdx(fileIdx, i + 1)), fileIDX == -1) {
 				continue;
 			}
 
 			ImGui::PushID(i);
 			ImGui::SameLine();
 
-			if (ImGui::Button(bundleFile.V26Bundle->sectionEntries[i].sectionName)) {
-				char* activeSect = bundleFile.V26Bundle->getFileData(NULL, fileIDX);
+			if (ImGui::Button(bundleFile.V31Bundle->sectionEntries[i].sectionType)) {
+				char* activeSect = bundleFile.V31Bundle->getFileData(fileIDX);
 
-				writeDataToFile(lbl, bundleFile.V26Bundle->sectionEntries[i].sectionName, activeSect, bundleFile.V26Bundle->fileInfoTable.fileInfoEntries[fileIDX].size);
+				writeDataToFile(lbl, bundleFile.V31Bundle->sectionEntries[i].sectionType, activeSect, bundleFile.V31Bundle->fileInfoTable.fileInfoEntries[fileIDX].size);
 			}
+
 			ImGui::PopID();
+		}
+		}
+		break;
+	case V31_KameoDB: {
+		ImGui::SeparatorText("File Options");
+		char lbl[1024];
+		char lblpath[1024];
+		char* ptr = strrchr(activeKameoDBFile.fileTable.fileNames[fileId], '\\');
+		if (ptr != NULL) {
+			strcpy(lbl, ptr + 1);
+
+			int32_t offs = ptr - activeKameoDBFile.fileTable.fileNames[fileId];
+			strncpy_s(lblpath, 1024, activeKameoDBFile.fileTable.fileNames[fileId], offs);
+		}
+		else {
+			strcpy(lbl, activeKameoDBFile.fileTable.fileNames[fileId]);
+		}
+
+		float pos = ImGui::GetCursorPosY();
+
+		ImGui::Text("Filename: ");
+		ImGui::SameLine(0, -0.25f);
+		ImGui::SetCursorPosY(pos - 3);
+		ImGui::InputText("##xxlbl", lbl, ImGuiInputTextFlags_ReadOnly);
+
+		pos = ImGui::GetCursorPosY();
+
+		ImGui::SetCursorPosY(pos + 3);
+		ImGui::Text("Aid Hash: ");
+		ImGui::SameLine(0, -0.25f);
+		ImGui::SetCursorPosY(pos);
+		ImGui::InputScalar("##xxhash", ImGuiDataType_U32, &activeKameoDBFile.fileTable.hashEntries[fileId].hash, 0, 0, "%08X", ImGuiInputTextFlags_ReadOnly);
+		}
+		break;
+	}
+}
+
+void displayActiveBundleV26Property() {
+	if (fileId == -1) return;
+
+	ImGui::SeparatorText("File Options");
+
+	char lbl[1024];
+	char* ptr = strrchr(bundleFile.V26Bundle->fileInfoTable.debugTable.fileNames[fileId], '\\');
+	if (ptr != NULL) {
+		strcpy(lbl, ptr + 1);
+	}
+	else {
+		strcpy(lbl, bundleFile.V26Bundle->fileInfoTable.debugTable.fileNames[fileId]);
+	}
+
+	float pos = ImGui::GetCursorPosY();
+
+	ImGui::Text("Filename: ");
+	ImGui::SameLine(0, -0.25f);
+	ImGui::SetCursorPosY(pos - 3);
+	ImGui::InputText("##xxlbl", lbl, ImGuiInputTextFlags_ReadOnly);
+
+	ImGui::SeparatorText("Sections");
+
+	for (int32_t s = 0; s < bundleFile.V26Bundle->header.numOfFileEntries; s++) {
+		if (bundleFile.V26Bundle->fileInfoTable.fileInfoEntries[s].asset == fileIdx) {
+			char* label = bundleFile.V26Bundle->sectionEntries[bundleFile.V26Bundle->fileInfoTable.fileInfoEntries[s].sectionType - 1].sectionName;
+
+			char popupID[48] = { 0 };
+			sprintf(popupID, "filedropdown%s", label);
+			if (ImGui::Button(label)) {
+				ImGui::OpenPopup(popupID, ImGuiPopupFlags_NoReopen);
+			}
+			if (ImGui::BeginPopup(popupID)) {
+				if (ImGui::Button("Export Section")) {
+					char* activeSect = 0;
+					activeSect = bundleFile.V26Bundle->getFileData(s);
+
+					char file[1024];
+					memset(file, 0, 1024);
+
+					strcat(file, lbl);
+					strcat(file, label);
+
+					writeDataToFile(lbl, label, activeSect, bundleFile.V26Bundle->fileInfoTable.fileInfoEntries[s].size);
+					free(activeSect);
+				}
+
+				ImGui::BeginDisabled(imGuiWindowInfo.streamBundleSelectedBundle != -1);
+				if (ImGui::Button("Import Section")) {
+					char* importPath;
+
+					if (NFD_OpenDialog(&importPath, NULL, 0, "") == NFD_OKAY) {
+						BufferedSave savedFile;
+
+						FILE* importedFile = fopen(importPath, "rb");
+
+						fseek(importedFile, 0L, SEEK_END);
+						int32_t len = ftell(importedFile);
+						fseek(importedFile, 0L, SEEK_SET);
+
+						savedFile.savedData = (char*)malloc(len);
+
+						fread(savedFile.savedData, 1, len, importedFile);
+						fclose(importedFile);
+						savedFile.dataSize = len;
+						savedFile.fileId = bundleFile.V26Bundle->fileInfoTable.fileInfoEntries[s].asset;
+						savedFile.sect = bundleFile.V26Bundle->fileInfoTable.fileInfoEntries[s].sectionType;
+
+						bundleSetup.AddToSaveBuffer(savedFile);
+					}
+				}
+				ImGui::EndDisabled();
+				ImGui::EndPopup();
+			}
+			ImGui::SameLine();
 		}
 	}
 
-	switch (bundleFile.V26Bundle->type) {
+	ImGui::NewLine();
+
+	ImGui::SeparatorText("Asset Type");
+
+	switch (assetType) {
 	case V31_Texture:
 
 		// If we've loaded up a new file, refresh the display.
-		if (activeConkerTex.refresh) {
-			char* dataSect = (char*)malloc(bundleFile.V26Bundle->sectionEntries[0].size);
-			memcpy(dataSect, (bundleFile.V26Bundle->bundleData + bundleFile.V26Bundle->header.headerSize) + 0x20, bundleFile.V26Bundle->sectionEntries[0].size - 0x20);
+		if (activeXboxTex.refresh) {
+			int idx = bundleFile.V26Bundle->GetMatchingFileInfoIdx(fileIdx, 1);
+			char* dataSect = bundleFile.V26Bundle->getFileData(idx);
 
-			activeConkerTex.ParseTextureHeader(dataSect, false);
+			activeXboxTex.ParseTextureHeader(dataSect + 0x20, false);
 
 			free(dataSect);
 
-			char* gpuSect = (char*)malloc(bundleFile.V26Bundle->sectionEntries[1].size);
-			memcpy(gpuSect, bundleFile.V26Bundle->bundleData + bundleFile.V26Bundle->header.headerSize + bundleFile.V26Bundle->getOffsetOfSection(1), bundleFile.V26Bundle->sectionEntries[1].size);
+			idx = bundleFile.V26Bundle->GetMatchingFileInfoIdx(fileIdx, 2);
+			char* gpuSect = bundleFile.V26Bundle->getFileData(idx);
 
 			ReadConkerLiveReloadedTexture(gpuSect);
 
-			activeConkerTex.refresh = false;
+			activeXboxTex.refresh = false;
 
 			free(gpuSect);
 		}
@@ -3230,18 +3215,23 @@ void displayActiveBundleV26Property() {
 			if (NFD_PickFolderU8(&outPath, "fileName") == NFD_OKAY) {
 				memset(filePath, 0, 2048);
 
-				sprintf(filePath, "%s\\exported_image.png", outPath);
+				sprintf(filePath, "%s\\%s.png", outPath, lbl);
 
 				char* texData = (char*)malloc(bundleFile.V26Bundle->sectionEntries[1].size);
-				memcpy(texData, bundleFile.V26Bundle->bundleData + bundleFile.V26Bundle->header.headerSize + bundleFile.V26Bundle->getOffsetOfSection(1), bundleFile.V26Bundle->sectionEntries[1].size);
 
-				unsigned char* imgData = GetRawImageData_Base(texData, activeConkerTex.header.width, activeConkerTex.header.height, activeConkerTex.header.format);
-
-				if (activeConkerTex.header.format == XboxTexFormat::B8G8R8A8) {
-					stbi__bgra_to_rgba(imgData, activeConkerTex.header.width, activeConkerTex.header.height, 4);
+				if (texData == nullptr) {
+					break;
 				}
 
-				int32_t success = stbi_write_png(filePath, activeConkerTex.header.width, activeConkerTex.header.height, 4, imgData, activeConkerTex.header.width * 4);
+				memcpy(texData, bundleFile.V26Bundle->bundleData + bundleFile.V26Bundle->header.headerSize + bundleFile.V26Bundle->getOffsetOfSection(1), bundleFile.V26Bundle->sectionEntries[1].size);
+
+				unsigned char* imgData = GetRawImageData_Base(texData, activeXboxTex.header.width, activeXboxTex.header.height, activeXboxTex.header.format);
+
+				if (activeXboxTex.header.format == d3d8::D3DFMT_B8G8R8A8 || activeXboxTex.header.format == d3d8::D3DFMT_LIN_B8G8R8A8) {
+					stbi__bgra_to_rgba(imgData, activeXboxTex.header.width, activeXboxTex.header.height, 4);
+				}
+
+				int32_t success = stbi_write_png(filePath, activeXboxTex.header.width, activeXboxTex.header.height, 4, imgData, activeXboxTex.header.width * 4);
 
 				if (success != 0) {
 					printf("Image has been successfully exported.\n");
@@ -3257,22 +3247,22 @@ void displayActiveBundleV26Property() {
 		}
 
 		ImGui::SeparatorText("Texture Info");
-		ImGui::Text("Format: 0x%02X (%s)", activeConkerTex.header.format, GetXboxTextureFormatName(activeConkerTex.header.format));
-		ImGui::Text("Width/Height: %d / %d", activeConkerTex.header.width, activeConkerTex.header.height);
+		ImGui::Text("Format: 0x%02X (%s)", activeXboxTex.header.format, d3d8::GetTextureFormatName(activeXboxTex.header.format));
+		ImGui::Text("Width/Height: %d / %d", activeXboxTex.header.width, activeXboxTex.header.height);
 		ImGui::SeparatorText("Texture View");
 
 		if (tempTexInt != -1) {
-			int32_t width = activeConkerTex.header.width;
-			int32_t height = activeConkerTex.header.height;
+			int32_t width = activeXboxTex.header.width;
+			int32_t height = activeXboxTex.header.height;
 
-			if (activeConkerTex.header.width > 128 || activeConkerTex.header.height > 128) {
-				width = activeConkerTex.header.width / 2;
-				height = activeConkerTex.header.height / 2;
+			if (activeXboxTex.header.width > 128 || activeXboxTex.header.height > 128) {
+				width = activeXboxTex.header.width / 2;
+				height = activeXboxTex.header.height / 2;
 			}
 
-			if (activeConkerTex.header.width > 256 || activeConkerTex.header.height > 256) {
-				width = activeConkerTex.header.width / 4;
-				height = activeConkerTex.header.height / 4;
+			if (activeXboxTex.header.width > 256 || activeXboxTex.header.height > 256) {
+				width = activeXboxTex.header.width / 4;
+				height = activeXboxTex.header.height / 4;
 			}
 			ImGui::Image(tempTexInt, ImVec2(width, height));
 		}
@@ -3420,8 +3410,11 @@ void displayActiveGhoulDemandProperty() {
 
 				unsigned char* imgData = GetRawImageData_Base(texData, activeGhoulTex->header.width, activeGhoulTex->header.height, activeGhoulTex->header.format);
 
-				if (activeGhoulTex->header.format == XboxTexFormat::B8G8R8A8) {
+				if (activeGhoulTex->header.format == d3d8::D3DFMT_B8G8R8A8 || activeGhoulTex->header.format == d3d8::D3DFMT_LIN_B8G8R8A8) {
 					stbi__bgra_to_rgba(imgData, activeGhoulTex->header.width, activeGhoulTex->header.height, 4);
+				}
+				if (activeGhoulTex->header.format == d3d8::D3DFMT_A8B8G8R8 || activeGhoulTex->header.format == d3d8::D3DFMT_LIN_A8B8G8R8) {
+					stbi__abgr_to_rgba(imgData, activeGhoulTex->header.width, activeGhoulTex->header.height, 4);
 				}
 
 				int32_t success = stbi_write_png(filePath, activeGhoulTex->header.width, activeGhoulTex->header.height, 4, imgData, activeGhoulTex->header.width * 4);
@@ -3457,8 +3450,11 @@ void displayActiveGhoulDemandProperty() {
 
 						unsigned char* imgData = GetRawImageData_Base(texData, activeGhoulTex->header.width, activeGhoulTex->header.height, activeGhoulTex->header.format);
 
-						if (activeGhoulTex->header.format == XboxTexFormat::B8G8R8A8) {
+						if (activeGhoulTex->header.format == d3d8::D3DFMT_B8G8R8A8 || activeGhoulTex->header.format == d3d8::D3DFMT_LIN_B8G8R8A8) {
 							stbi__bgra_to_rgba(imgData, activeGhoulTex->header.width, activeGhoulTex->header.height, 4);
+						}
+						if (activeGhoulTex->header.format == d3d8::D3DFMT_A8B8G8R8 || activeGhoulTex->header.format == d3d8::D3DFMT_LIN_A8B8G8R8) {
+							stbi__abgr_to_rgba(imgData, activeGhoulTex->header.width, activeGhoulTex->header.height, 4);
 						}
 
 						int32_t success = stbi_write_png(filePath, activeGhoulTex->header.width, activeGhoulTex->header.height, 4, imgData, activeGhoulTex->header.width * 4);
@@ -3689,7 +3685,7 @@ void displayActiveGhoulBundleProperty() {
 
 	switch (ghoulBundleFile.fileEntries[fileId].type)
 	{
-	case 1:
+	case ghoulDB_Texture:
 		//Failsafe
 		if (activeGhoulTex == nullptr) {
 			activeGhoulTex = new TextureFile();
@@ -3724,7 +3720,7 @@ void displayActiveGhoulBundleProperty() {
 
 				unsigned char* imgData = GetRawImageData_Base(texData, activeGhoulTex->header.width, activeGhoulTex->header.height, activeGhoulTex->header.format);
 
-				if (activeGhoulTex->header.format == XboxTexFormat::B8G8R8A8) {
+				if (activeGhoulTex->header.format == d3d8::D3DFMT_B8G8R8A8 || activeGhoulTex->header.format == d3d8::D3DFMT_LIN_B8G8R8A8) {
 					stbi__bgra_to_rgba(imgData, activeGhoulTex->header.width, activeGhoulTex->header.height, 4);
 				}
 
@@ -3771,7 +3767,7 @@ void displayActiveGhoulBundleProperty() {
 
 						unsigned char* imgData = GetRawImageData_Base(texData, activeGhoulTex->header.width, activeGhoulTex->header.height, activeGhoulTex->header.format);
 
-						if (activeGhoulTex->header.format == XboxTexFormat::B8G8R8A8) {
+						if (activeGhoulTex->header.format == d3d8::D3DFMT_B8G8R8A8 || activeGhoulTex->header.format == d3d8::D3DFMT_LIN_B8G8R8A8) {
 							stbi__bgra_to_rgba(imgData, activeGhoulTex->header.width, activeGhoulTex->header.height, 4);
 						}
 
@@ -3793,7 +3789,7 @@ void displayActiveGhoulBundleProperty() {
 		}
 
 		ImGui::SeparatorText("Texture Info");
-		ImGui::Text("Format: %s (%d) | W/H : %d / %d | Chunk Size: %d", GetXboxTextureFormatName(activeGhoulTex->header.format), activeGhoulTex->header.format, activeGhoulTex->header.width, activeGhoulTex->header.height, activeGhoulTex->header.chunkSize);
+		ImGui::Text("Format: %s (%d) | W/H : %d / %d | Chunk Size: %d", d3d8::GetTextureFormatName(activeGhoulTex->header.format), activeGhoulTex->header.format, activeGhoulTex->header.width, activeGhoulTex->header.height, activeGhoulTex->header.chunkSize);
 		ImGui::Text("Frames Info: %d - %d FPS", activeGhoulTex->header.frameCount, activeGhoulTex->header.framerate);
 		ImGui::SeparatorText("Texture Preview");
 
@@ -4238,7 +4234,15 @@ void displayAvailableFilesList(float barHeight) {
 			case BUNDLEV36: fillBundleV36FileList(); break;
 			case BUNDLEV40: fillBundleV40FileList(); break;
 			case STREAMEDBUNDLE: fillStreamBundleFileList(); break;
-			case BUNDLEV31: fillBundleV31FileList(); break;
+			case BUNDLEV31: {
+				if (activeKameoDBFile.isLoaded) {
+					fillKameoDBFileList();
+				}
+				else {
+					fillBundleV31FileList(); 
+				}
+			}
+			break;
 			case BUNDLEV26: fillBundleV26FileList(); break;
 			case GHOUL_BUNDLE: fillGhouliesBundleFileList(); break;
 			case PINATA_DBBUNDLE: fillPinataDbBundleFileList(); break;
@@ -4370,20 +4374,29 @@ void fillBundleV36FileList() {
 			ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ((13 * main_scale) - ImGui::CalcTextSize(lbl, NULL, false, -1.f).y / 2));
 		}
 
-		if (ImGui::Selectable(lbl, fileIdx == i + 1)) {
-			if (fileIdx == i + 1) {
+		if (ImGui::Selectable(lbl, fileId == i)) {
+			if (fileId == i) {
 				fileId = -1;
 				fileIdx = -1;
 			}
 			else {
-				if (ptr != nullptr) {
+				if (type[0] != '\0') {
 					assetType = GetAssetIDFromType(type);
-					if (assetType == 1 && activeTex != nullptr) {
-						//activeTex->framePos = 0;
-						activeTex->refresh = true;
-						delete(activeTex);
-						activeTex = new Texture();
+				}
+				else {
+					int idx = bundleFile.V36Bundle->GetMatchingFileInfoIdx(i + 1, 1);
+					char* data = bundleFile.V36Bundle->getFileData(idx);
+					if (data != nullptr) {
+						strncpy(type, data, 31);
 					}
+					assetType = GetAssetIDFromType(type);
+				}
+
+				if (assetType == 1 && activeTex != nullptr) {
+					//activeTex->framePos = 0;
+					activeTex->refresh = true;
+					delete(activeTex);
+					activeTex = new Texture();
 				}
 				
 				if (strcmp(lbl, "manifest") == 0) {
@@ -4407,18 +4420,29 @@ void fillBundleV40FileList() {
 	// Setup the local parameters needed.
 	char lbl[1024];
 	char type[32];
-	char domain[32];
-	char subtype[32];
 
 	for (int32_t i = 0; i < bundleFile.V40Bundle->header.numAssets; i++) {
 		ImGui::PushID(i);
 		memset(lbl, 0, 1024);
 		memset(type, 0, 32);
-		memset(domain, 0, 32);
-		memset(subtype, 0, 32);
 
 		// Check if the entry label we're reading contains "aid_".
-		strcpy(lbl, bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[i]);
+		char* ptr = strstr(bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[i], "AMID_BRS");
+		if (ptr != nullptr) {
+			strcpy(lbl, ptr);
+			assetGetTypeFromString(lbl + 9, type);
+		}
+		if (ptr == nullptr) {
+			ptr = strstr(bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[i], "aid_");
+		}
+
+		if (ptr != nullptr) {
+			strcpy(lbl, ptr);
+			assetGetTypeFromString(lbl + 4, type);
+		}
+		else {
+			strcpy(lbl, bundleFile.V40Bundle->sectionTable.fileLabelTable.fileLabels[i]);
+		}
 
 		if (strlen(imGuiWindowInfo.search) != 0) {
 			bool hasBeenFound = false;
@@ -4455,7 +4479,22 @@ void fillBundleV40FileList() {
 				fileIdx = -1;
 			}
 			else {
-				assetType = GetAssetIDFromType(type);
+				if (type[0] != '\0') {
+					assetType = GetAssetIDFromType_KinectSports(type);
+				}
+				else if (activeManifest && activeManifest->GetAidHash(i) != 0) {
+					assetType = (activeManifest->GetAidHash(i) >> 24) & 0xFF;
+				}
+				else {
+					int sectId = bundleFile.V40Bundle->GetSectIdFromName(".data"); // KS features .manifest so we need this.
+					int idx = bundleFile.V40Bundle->GetMatchingFileInfoIdx(i + 1, sectId + 1);
+					char* data = bundleFile.V40Bundle->getFileData(idx);
+					if (data != nullptr) {
+						strncpy(type, data, 31);
+					}
+					assetType = GetAssetIDFromType_KinectSports(type);
+				}
+
 				if (assetType == 1 && activeTex != nullptr) {
 					//activeTex->framePos = 0;
 					delete(activeTex);
@@ -4478,18 +4517,22 @@ void fillKameoDBFileList() {
 	// Setup the local parameters needed.
 	char lbl[1024];
 	char type[32];
-	char domain[32];
-	char subtype[32];
 
-	for (int32_t i = 0; i < activeKameoDBFile.fileTable.header.entryCount; i++) {
+	for (int32_t i = 0; i < bundleFile.V31Bundle->header.numAssets; i++) {
 		ImGui::PushID(i);
 		memset(lbl, 0, 1024);
 		memset(type, 0, 32);
-		memset(domain, 0, 32);
-		memset(subtype, 0, 32);
 
 		// Check if the entry label we're reading contains "aid_".
-		strcpy(lbl, activeKameoDBFile.fileTable.fileNames[i]);
+		if (i < bundleFile.V31Bundle->fileInfoTable.debugTable.sizeOfStringTable) {
+			strcpy(lbl, bundleFile.V31Bundle->fileInfoTable.debugTable.fileNames[i]);
+		}
+		else if (i - 3 >= 0 && i - 3 < activeKameoDBFile.fileTable.header.entryCount) {
+			sprintf(lbl, activeKameoDBFile.fileTable.fileNames[i - 3]);
+		}
+		else {
+			sprintf(lbl, "File %d", i);
+		}
 
 		if (strlen(imGuiWindowInfo.search) != 0) {
 			if (strstr(lbl, imGuiWindowInfo.search) == NULL) {
@@ -4507,9 +4550,13 @@ void fillKameoDBFileList() {
 		if (ImGui::Selectable(lbl, fileId == i)) {
 			if (fileId == i) {
 				fileId = -1;
+				fileIdx = -1;
+				activeXboxTex.refresh = true;
 			}
 			else {
 				fileId = i;
+				fileIdx = i + 1;
+				activeXboxTex.refresh = true;
 			}
 		}
 
@@ -4556,12 +4603,36 @@ void fillBundleV31FileList() {
 			if (fileId == i) {
 				fileId = -1;
 				fileIdx = -1;
-				activeConkerTex.refresh = true;
 			}
 			else {
+				int idx = bundleFile.V31Bundle->GetMatchingFileInfoIdx(i + 1, 1);
+				char* data = bundleFile.V31Bundle->getFileData(idx);
+
+				assetType = V31_Unknown;
+				if (data != nullptr) {
+					char* base = new char[0x10];
+
+					strcpy_s(base, 0x10, data);
+
+					if (strcmp(base, "darkpackage") == 0) {
+						assetType = V31_PDZPackage;
+					}
+
+					if (strcmp(base, "texture") == 0) {
+						assetType = V31_Texture;
+					}
+
+					if (strcmp(base, "text") == 0) {
+						assetType = V31_Text;
+					}
+
+					if (assetType == V31_Texture) {
+						activeXboxTex.refresh = true;
+					}
+				}
+
 				fileId = i;
 				fileIdx = i + 1;
-				activeConkerTex.refresh = true;
 			}
 		}
 
@@ -4610,6 +4681,36 @@ void fillBundleV26FileList() {
 				fileIdx = -1;
 			}
 			else {
+				int idx = bundleFile.V26Bundle->GetMatchingFileInfoIdx(i + 1, 1);
+				char* data = bundleFile.V26Bundle->getFileData(idx);
+
+				assetType = V31_Unknown;
+				if (data != nullptr) {
+					char* base = new char[0x20];
+
+					strcpy_s(base, 0x20, data);
+
+					if (strcmp(base, "darkpackage") == 0) {
+						assetType = V31_PDZPackage;
+					}
+
+					if (strcmp(base, "kameoDatabase") == 0) {
+						assetType = V31_KameoDB;
+					}
+
+					if (strcmp(base, "texture") == 0) {
+						assetType = V31_Texture;
+					}
+
+					if (strcmp(base, "text") == 0) {
+						assetType = V31_Text;
+					}
+
+					if (assetType == V31_Texture) {
+						activeXboxTex.refresh = true;
+					}
+				}
+
 				fileId = i;
 				fileIdx = i + 1;
 			}
@@ -4644,6 +4745,7 @@ void fillStreamBundleFileList() {
 					bundleFile.V40Bundle = nullptr;
 			}
 			fileIdx = -1;
+			fileId = -1;
 			return;
 		}
 		ImGui::SameLine();
@@ -4744,7 +4846,7 @@ void fillStreamBundleFileList() {
 				// If we double click, assign the relevant bundle.
 				if (ImGui::IsMouseDoubleClicked(0)) {
 					imGuiWindowInfo.streamBundleSelectedBundle = i;
-					activeConkerTex.refresh = true;
+					activeXboxTex.refresh = true;
 					if (strncmp(entry->versionString, BUNDLEV26_VER, 16) == 0) {
 						bundleFile.V26Bundle = entry->V26Bundle;
 					}
@@ -5659,6 +5761,8 @@ void readCaffFile() {
 		if (strncmp(caffVersion, BUNDLEV40_VER, 16) == 0) {
 			type = BUNDLEV40;
 		}
+
+		activeKameoDBFile.isLoaded = false;
 		
 		if (!bundleFile.ReadBundleFile(outData)) {
 			CloseLoadingPromptWidget();
@@ -5672,9 +5776,9 @@ void readCaffFile() {
 		CloseLoadingPromptWidget();
 
 		if (type == BUNDLEV31) {
-			char* firstFile = bundleFile.V31Bundle->getFileData(NULL, 0);
+			char* firstFile = bundleFile.V31Bundle->getFileData(0);
 
-			if (firstFile != nullptr && strcmp(firstFile, "kameoDatabase") == 0) {
+			if (firstFile != nullptr && strncmp(firstFile, "kameoDatabase", 0x20) == 0) {
 				activeKameoDBFile.ReadDatabaseFile(firstFile, bundleFile.V31Bundle->header.byteswapFlags);
 			}
 
@@ -5941,7 +6045,7 @@ void disposeAndCloseActiveFile() {
 		activeTex = nullptr;
 	}
 
-	activeConkerTex.refresh = true;
+	activeXboxTex.refresh = true;
 
 	if (activeGhoulTex != nullptr) {
 		activeGhoulTex->refresh = true;
@@ -5987,7 +6091,7 @@ void disposeAndCloseDataForFolderFile() {
 		activeTex = nullptr;
 	}
 
-	activeConkerTex.refresh = true;
+	activeXboxTex.refresh = true;
 
 	if (activeGhoulTex != nullptr) {
 		activeGhoulTex->refresh = true;
@@ -6128,7 +6232,7 @@ void ReadConkerLiveReloadedTexture(char* gpuData) {
 		glDeleteTextures(1, &tempTexInt);
 	}
 
-	tempTexInt = LoadImageFromData_Base(gpuData, activeConkerTex.header.width, activeConkerTex.header.height, activeConkerTex.header.format);
+	tempTexInt = LoadImageFromData_Base(gpuData, activeXboxTex.header.width, activeXboxTex.header.height, activeXboxTex.header.format);
 	printf("tempTexInt %d\n", tempTexInt);
 }
 
@@ -6160,7 +6264,7 @@ void ReadPinataTexture() {
 		glDeleteTextures(1, &tempTexInt);
 	}
 
-	tempTexInt = LoadImageFromData_Pinata(texData, activeTex->pinataTexture.width, activeTex->pinataTexture.height, Pinata::ConvertVPFormatToXenonFormat(activeTex->pinataTexture.format));
+	tempTexInt = LoadImageFromData_Pinata(texData, activeTex->pinataTexture.width, activeTex->pinataTexture.height, Pinata::ConvertVPFormatToD3D9Format(activeTex->pinataTexture.format));
 	printf("tempTexInt %d\n", tempTexInt);
 
 	free(texData);
@@ -6187,8 +6291,8 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 	
 	switch (format)
 	{
-	case D3DFMT_DXT1:
-	case D3DFMT_LIN_DXT1:
+	case d3d9::D3DFMT_DXT1:
+	case d3d9::D3DFMT_LIN_DXT1:
 		{
 			bpp = 2;
 			int32_t remainW = width % 128;
@@ -6203,16 +6307,16 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 			}
 		}
 	break;
-	case D3DFMT_DXT3:
-	case D3DFMT_LIN_DXT3:
-	case D3DFMT_DXT3A:
-	case D3DFMT_LIN_DXT3A:
-	case D3DFMT_DXT5:
-	case D3DFMT_LIN_DXT5:
-	case D3DFMT_DXT5A:
-	case D3DFMT_LIN_DXT5A:
-	case D3DFMT_DXN:
-	case D3DFMT_LIN_DXN:
+	case d3d9::D3DFMT_DXT3:
+	case d3d9::D3DFMT_LIN_DXT3:
+	case d3d9::D3DFMT_DXT3A:
+	case d3d9::D3DFMT_LIN_DXT3A:
+	case d3d9::D3DFMT_DXT5:
+	case d3d9::D3DFMT_LIN_DXT5:
+	case d3d9::D3DFMT_DXT5A:
+	case d3d9::D3DFMT_LIN_DXT5A:
+	case d3d9::D3DFMT_DXN:
+	case d3d9::D3DFMT_LIN_DXN:
 		{
 			bpp = 1;
 			int32_t remainW = width % 128;
@@ -6227,12 +6331,12 @@ void ExportXenonTextures(char* exportPath, char* baseLabel)
 			}
 		}
 	break;
-	case D3DFMT_A8R8G8B8:
-	case D3DFMT_LIN_A8R8G8B8:
-	case D3DFMT_A8B8G8R8:
-	case D3DFMT_LIN_A8B8G8R8:
-	case D3DFMT_X8R8G8B8:
-	case D3DFMT_LIN_X8R8G8B8:
+	case d3d9::D3DFMT_A8R8G8B8:
+	case d3d9::D3DFMT_LIN_A8R8G8B8:
+	case d3d9::D3DFMT_A8B8G8R8:
+	case d3d9::D3DFMT_LIN_A8B8G8R8:
+	case d3d9::D3DFMT_X8R8G8B8:
+	case d3d9::D3DFMT_LIN_X8R8G8B8:
 		{
 			bpp = 4;
 			int multiple = 16;
@@ -6644,7 +6748,56 @@ static unsigned char* GetRawImageData_Base(char* data, int32_t width, int32_t he
 	bool isFormatSupported = false;
 	unsigned char* imageData = nullptr;
 
-	if (type == XboxTexFormat::DXT1) {
+	switch (type) {
+	case d3d8::D3DFMT_L8:
+	case d3d8::D3DFMT_LIN_L8: {
+		printf("Image Format: L8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_R8;
+		isFormatSupported = true;
+		}
+		break;
+	case d3d8::D3DFMT_AL8:
+	case d3d8::D3DFMT_LIN_AL8: {
+		printf("Image Format: AL8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_R8;
+		isFormatSupported = true;
+		}
+		break;
+	case d3d8::D3DFMT_G8B8:
+	case d3d8::D3DFMT_LIN_G8B8: {
+		printf("Image Format: G8B8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_RG8;
+		isFormatSupported = true;
+	}
+		break;
+	case d3d8::D3DFMT_R8B8:
+	case d3d8::D3DFMT_LIN_R8B8: {
+		printf("Image Format: R8B8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_RG8;
+		isFormatSupported = true;
+	}
+							  break;
+	case d3d8::D3DFMT_DXT1: {
 		printf("Image Format: DXT1\n");
 		printf("Image Size: %d\n", (width * height) * 4);
 
@@ -6653,8 +6806,9 @@ static unsigned char* GetRawImageData_Base(char* data, int32_t width, int32_t he
 		squish::DecompressImage(imageData, width, height, data, squish::kDxt1);
 
 		isFormatSupported = true;
-	}
-	if (type == XboxTexFormat::DXT3) {
+		}
+		break;
+	case d3d8::D3DFMT_DXT3: {
 		printf("Image Format: DXT3\n");
 		printf("Image Size: %d\n", (width * height) * 4);
 
@@ -6662,8 +6816,9 @@ static unsigned char* GetRawImageData_Base(char* data, int32_t width, int32_t he
 
 		squish::DecompressImage(imageData, width, height, data, squish::kDxt3);
 		isFormatSupported = true;
-	}
-	if (type == XboxTexFormat::DXT5) {
+		}
+		break;
+	case d3d8::D3DFMT_DXT5: {
 		printf("Image Format: DXT5\n");
 		printf("Image Size: %d\n", (width * height) * 4);
 
@@ -6671,9 +6826,11 @@ static unsigned char* GetRawImageData_Base(char* data, int32_t width, int32_t he
 
 		squish::DecompressImage(imageData, width, height, data, squish::kDxt5);
 		isFormatSupported = true;
-	}
-	if (type == XboxTexFormat::B8G8R8A8) {
-		printf("Image Format: BGRA8888\n");
+		}
+		break;
+	case d3d8::D3DFMT_B8G8R8A8:
+	case d3d8::D3DFMT_LIN_B8G8R8A8: {
+		printf("Image Format: B8G8R8A8\n");
 		printf("Image Size: %d\n", (width * height) * 4);
 
 		imageData = new unsigned char[(width * height) * 4];
@@ -6681,6 +6838,58 @@ static unsigned char* GetRawImageData_Base(char* data, int32_t width, int32_t he
 
 		format = GL_BGRA;
 		isFormatSupported = true;
+		}
+		break;
+	case d3d8::D3DFMT_A8L8:
+	case d3d8::D3DFMT_LIN_A8L8: {
+		printf("Image Format: A8L8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_RG8;
+		isFormatSupported = true;
+		}
+		break;
+	case d3d8::D3DFMT_A8B8G8R8:
+	case d3d8::D3DFMT_LIN_A8B8G8R8: {
+		printf("Image Format: A8B8G8R8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_RGBA;
+		stbi__abgr_to_rgba(imageData, width, height, 4);
+		isFormatSupported = true;
+	}
+		break;
+	case d3d8::D3DFMT_A8R8G8B8:
+	case d3d8::D3DFMT_LIN_A8R8G8B8: {
+		printf("Image Format: A8R8G8B8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_RGBA;
+		stbi__bgra_to_rgba(imageData, width, height, 4);
+		isFormatSupported = true;
+	}
+		break;
+	case d3d8::D3DFMT_R8G8B8A8:
+	case d3d8::D3DFMT_LIN_R8G8B8A8: {
+		printf("Image Format: R8G8B8A8\n");
+		printf("Image Size: %d\n", (width * height) * 4);
+
+		imageData = new unsigned char[(width * height) * 4];
+		memcpy(imageData, data, (width * height) * 4);
+
+		format = GL_RGBA8;
+		isFormatSupported = true;
+		}
+		break;
 	}
 
 	if (!isFormatSupported) {
@@ -6697,10 +6906,10 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 
 	switch (type)
 	{
-	case D3DFMT_DXT1:
-	case D3DFMT_LIN_DXT1:
+	case d3d9::D3DFMT_DXT1:
+	case d3d9::D3DFMT_LIN_DXT1:
 		{
-			if (type == D3DFMT_DXT1) {
+			if (type == d3d9::D3DFMT_DXT1) {
 				printf("Image Format: DXT1\n");
 			}
 			else {
@@ -6710,8 +6919,8 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 			imageData = new unsigned char[(width * height) * 4];
 			stbi__endian_swap(data, width / 2, height / 2, 2);
 
-			if (type == D3DFMT_DXT1) {
-				unsigned char* linTex = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+			if (type == d3d9::D3DFMT_DXT1) {
+				unsigned char* linTex = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 				squish::DecompressImage(imageData, width, height, linTex, squish::kDxt1);
 			}
 			else {
@@ -6721,12 +6930,12 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 			isFormatSupported = true;
 		}
 	break;
-	case D3DFMT_DXT3:
-	case D3DFMT_LIN_DXT3:
-	case D3DFMT_DXT3A:
-	case D3DFMT_LIN_DXT3A:
+	case d3d9::D3DFMT_DXT3:
+	case d3d9::D3DFMT_LIN_DXT3:
+	case d3d9::D3DFMT_DXT3A:
+	case d3d9::D3DFMT_LIN_DXT3A:
 		{
-		    if (type == D3DFMT_DXT3 || type == D3DFMT_DXT3A) {
+		    if (type == d3d9::D3DFMT_DXT3 || type == d3d9::D3DFMT_DXT3A) {
 				printf("Image Format: DXT3\n");
 			}
 			else {
@@ -6737,8 +6946,8 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 			imageData = new unsigned char[(width * height) * 4];
 			stbi__endian_swap(data, width, height / 2, 2);
 
-			if (type == D3DFMT_DXT3 || type == D3DFMT_DXT3A) {
-				unsigned char* linTex = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+			if (type == d3d9::D3DFMT_DXT3 || type == d3d9::D3DFMT_DXT3A) {
+				unsigned char* linTex = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 				squish::DecompressImage(imageData, width, height, linTex, squish::kDxt3);
 			}
 			else {
@@ -6748,12 +6957,12 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 			isFormatSupported = true;
 		}
 	break;
-	case D3DFMT_DXT5:
-	case D3DFMT_LIN_DXT5:
-	case D3DFMT_DXN:
-	case D3DFMT_LIN_DXN:
+	case d3d9::D3DFMT_DXT5:
+	case d3d9::D3DFMT_LIN_DXT5:
+	case d3d9::D3DFMT_DXN:
+	case d3d9::D3DFMT_LIN_DXN:
 		{
-			if (type == D3DFMT_DXT5 || type == D3DFMT_DXN) {
+			if (type == d3d9::D3DFMT_DXT5 || type == d3d9::D3DFMT_DXN) {
 				printf("Image Format: DXT5\n");
 			}
 			else {
@@ -6764,8 +6973,8 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 			imageData = new unsigned char[(width * height) * 4];
 			stbi__endian_swap(data, width, height / 2, 2);
 
-			if (type == D3DFMT_DXT5 || type == D3DFMT_DXN) {
-				unsigned char* linTex = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+			if (type == d3d9::D3DFMT_DXT5 || type == d3d9::D3DFMT_DXN) {
+				unsigned char* linTex = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 				squish::DecompressImage(imageData, width, height, linTex, squish::kDxt5);
 			}
 			else {
@@ -6775,17 +6984,17 @@ static unsigned char* GetRawImageData_Xenon(char* data, int32_t width, int32_t h
 			isFormatSupported = true;
 		}
 	break;
-	case D3DFMT_A8R8G8B8:
-	case D3DFMT_LIN_A8R8G8B8:
-	case D3DFMT_X8R8G8B8:
-	case D3DFMT_LIN_X8R8G8B8:
-	case D3DFMT_A8B8G8R8:
-	case D3DFMT_LIN_A8B8G8R8:
+	case d3d9::D3DFMT_A8R8G8B8:
+	case d3d9::D3DFMT_LIN_A8R8G8B8:
+	case d3d9::D3DFMT_X8R8G8B8:
+	case d3d9::D3DFMT_LIN_X8R8G8B8:
+	case d3d9::D3DFMT_A8B8G8R8:
+	case d3d9::D3DFMT_LIN_A8B8G8R8:
 		{
 			printf("Image Size: %d\n", (width * height) * 4);
 
-			if (type == D3DFMT_A8R8G8B8 || type == D3DFMT_X8R8G8B8 || type == D3DFMT_A8B8G8R8) {
-				imageData = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+			if (type == d3d9::D3DFMT_A8R8G8B8 || type == d3d9::D3DFMT_X8R8G8B8 || type == d3d9::D3DFMT_A8B8G8R8) {
+				imageData = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 			}
 			else {
 				imageData = new unsigned char[(width * height) * 4];
@@ -6813,7 +7022,7 @@ static GLuint LoadImageFromData_Base(char* data, int32_t width, int32_t height, 
 	int32_t imageSize = 0;
 	unsigned char* imageData = GetRawImageData_Base(data, width, height, type);
 
-	if (type == XboxTexFormat::B8G8R8A8) {
+	if (type == d3d8::D3DFMT_B8G8R8A8 || type == d3d8::D3DFMT_LIN_B8G8R8A8) {
 		
 		format = GL_BGRA;
 	}
@@ -6840,18 +7049,18 @@ static GLuint LoadImageFromData_Pinata(char* data, int32_t width, int32_t height
 
 	switch (type)
 	{
-	case D3DFMT_DXT1:
-	case D3DFMT_LIN_DXT1:
-	case D3DFMT_DXT3:
-	case D3DFMT_LIN_DXT3:
-	case D3DFMT_DXT3A:
-	case D3DFMT_LIN_DXT3A:
-	case D3DFMT_DXT5:
-	case D3DFMT_LIN_DXT5:
-	case D3DFMT_DXT5A:
-	case D3DFMT_LIN_DXT5A:
-	case D3DFMT_DXN:
-	case D3DFMT_LIN_DXN:
+	case d3d9::D3DFMT_DXT1:
+	case d3d9::D3DFMT_LIN_DXT1:
+	case d3d9::D3DFMT_DXT3:
+	case d3d9::D3DFMT_LIN_DXT3:
+	case d3d9::D3DFMT_DXT3A:
+	case d3d9::D3DFMT_LIN_DXT3A:
+	case d3d9::D3DFMT_DXT5:
+	case d3d9::D3DFMT_LIN_DXT5:
+	case d3d9::D3DFMT_DXT5A:
+	case d3d9::D3DFMT_LIN_DXT5A:
+	case d3d9::D3DFMT_DXN:
+	case d3d9::D3DFMT_LIN_DXN:
 	{
 		int32_t remainW = width % 128;
 		int32_t remainH = height % 128;
@@ -6866,12 +7075,12 @@ static GLuint LoadImageFromData_Pinata(char* data, int32_t width, int32_t height
 		printf("%d %d -> %d %d\n", remainW, remainH, finWidth, finHeight);
 	}
 	break;
-	case D3DFMT_A8R8G8B8:
-	case D3DFMT_LIN_A8R8G8B8:
-	case D3DFMT_A8B8G8R8:
-	case D3DFMT_LIN_A8B8G8R8:
-	case D3DFMT_X8R8G8B8:
-	case D3DFMT_LIN_X8R8G8B8:
+	case d3d9::D3DFMT_A8R8G8B8:
+	case d3d9::D3DFMT_LIN_A8R8G8B8:
+	case d3d9::D3DFMT_A8B8G8R8:
+	case d3d9::D3DFMT_LIN_A8B8G8R8:
+	case d3d9::D3DFMT_X8R8G8B8:
+	case d3d9::D3DFMT_LIN_X8R8G8B8:
 	{
 		int multiple = 16;
 		if (!activeTex->isPinataTex)
@@ -6901,13 +7110,13 @@ static GLuint LoadImageFromData_Pinata(char* data, int32_t width, int32_t height
 	}
 
 	switch (type) {
-	case D3DFMT_LIN_DXT3A:
-	case D3DFMT_LIN_A8R8G8B8:
+	case d3d9::D3DFMT_LIN_DXT3A:
+	case d3d9::D3DFMT_LIN_A8R8G8B8:
 		{
 			internalFormat = GL_RGBA8;
 		}
 		break;
-	case D3DFMT_LIN_G8R8:
+	case d3d9::D3DFMT_LIN_G8R8:
 		{
 			internalFormat = GL_RG8;
 		}
@@ -6932,16 +7141,16 @@ static GLuint LoadImageFromData_Banjo(char* data, int32_t width, int32_t height,
 		// The order needs to be Endian Swap -> Deswizzle -> Decompress or Adjust the Texture -> Load Texture.
 		switch (type)
 		{
-		case D3DFMT_DXT1:
-		case D3DFMT_LIN_DXT1:
+		case d3d9::D3DFMT_DXT1:
+		case d3d9::D3DFMT_LIN_DXT1:
 			{
 				printf("Image Format: DXT1\n");
 				printf("Image Size: %d\n", (width * height) * 4);
 				imageData = new unsigned char[(width * height) * 4];
 				stbi__endian_swap(data, width, height / 2, 2);
 
-				if (type == D3DFMT_DXT1) {
-					unsigned char* linTex = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+				if (type == d3d9::D3DFMT_DXT1) {
+					unsigned char* linTex = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 					squish::DecompressImage(imageData, width, height, linTex, squish::kDxt1);
 				}
 				else {
@@ -6951,8 +7160,8 @@ static GLuint LoadImageFromData_Banjo(char* data, int32_t width, int32_t height,
 				isFormatSupported = true;
 			}
 		break;
-		case D3DFMT_DXT3:
-		case D3DFMT_LIN_DXT3:
+		case d3d9::D3DFMT_DXT3:
+		case d3d9::D3DFMT_LIN_DXT3:
 			{
 				printf("Image Format: DXT3\n");
 				printf("Image Size: %d\n", (width * height) * 4);
@@ -6960,8 +7169,8 @@ static GLuint LoadImageFromData_Banjo(char* data, int32_t width, int32_t height,
 				imageData = new unsigned char[(width * height) * 4];
 				stbi__endian_swap(data, width, height / 2, 2);
 
-				if (type == D3DFMT_DXT3) {
-					unsigned char* linTex = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+				if (type == d3d9::D3DFMT_DXT3) {
+					unsigned char* linTex = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 					squish::DecompressImage(imageData, width, height, linTex, squish::kDxt3);
 				}
 				else {
@@ -6971,8 +7180,8 @@ static GLuint LoadImageFromData_Banjo(char* data, int32_t width, int32_t height,
 				isFormatSupported = true;
 			}
 		break;
-		case D3DFMT_DXT5:
-		case D3DFMT_LIN_DXT5:
+		case d3d9::D3DFMT_DXT5:
+		case d3d9::D3DFMT_LIN_DXT5:
 			{
 				printf("Image Format: DXT5\n");
 				printf("Image Size: %d\n", (width * height) * 4);
@@ -6980,8 +7189,8 @@ static GLuint LoadImageFromData_Banjo(char* data, int32_t width, int32_t height,
 				imageData = new unsigned char[(width * height) * 4];
 				stbi__endian_swap(data, width, height / 2, 2);
 
-				if (type == D3DFMT_DXT5) {
-					unsigned char* linTex = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+				if (type == d3d9::D3DFMT_DXT5) {
+					unsigned char* linTex = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 					squish::DecompressImage(imageData, width, height, linTex, squish::kDxt5);
 				}
 				else {
@@ -6991,25 +7200,25 @@ static GLuint LoadImageFromData_Banjo(char* data, int32_t width, int32_t height,
 				isFormatSupported = true;
 			}
 		break;
-		case D3DFMT_A8R8G8B8:
-		case D3DFMT_LIN_A8R8G8B8:
-		case D3DFMT_X8R8G8B8:
-		case D3DFMT_LIN_X8R8G8B8:
-		case D3DFMT_A8B8G8R8:
-		case D3DFMT_LIN_A8B8G8R8:
+		case d3d9::D3DFMT_A8R8G8B8:
+		case d3d9::D3DFMT_LIN_A8R8G8B8:
+		case d3d9::D3DFMT_X8R8G8B8:
+		case d3d9::D3DFMT_LIN_X8R8G8B8:
+		case d3d9::D3DFMT_A8B8G8R8:
+		case d3d9::D3DFMT_LIN_A8B8G8R8:
 			{
 				printf("Image Size: %d\n", (width * height) * 4);
 				format = GL_RGBA8;
 
-				if (type == D3DFMT_A8R8G8B8 || type == D3DFMT_X8R8G8B8 || type == D3DFMT_A8B8G8R8) {
-					imageData = ModifyLinearTexture((unsigned char*)data, width, height, type, true);
+				if (type == d3d9::D3DFMT_A8R8G8B8 || type == d3d9::D3DFMT_X8R8G8B8 || type == d3d9::D3DFMT_A8B8G8R8) {
+					imageData = d3d9::ModifyLinearTexture((unsigned char*)data, width, height, type, true);
 				}
 				else {
 					imageData = new unsigned char[(width * height) * 4];
 					memcpy(imageData, data, (width * height) * 4);
 				}
 				
-				if (type == D3DFMT_A8B8G8R8 || type == D3DFMT_LIN_A8B8G8R8)
+				if (type == d3d9::D3DFMT_A8B8G8R8 || type == d3d9::D3DFMT_LIN_A8B8G8R8)
 				{
 					format = GL_BGRA;
 				}

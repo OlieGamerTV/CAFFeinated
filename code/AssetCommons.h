@@ -1075,7 +1075,18 @@ static const char* kinectSports_AssetArray[] = {
 	"componentupdatepolicy",
 	"componentmanager",
 	"commentary",
-	"sportmanavatar",
+	"sportmanavatar", // End of KS1
+	"shinobiinstance", // Start of KS:S2
+	"shinobischema",
+	"speedtree",
+	"speedtreemodel",
+	"speedtreetexture",
+	"havokmodelrig",
+	"contentwrapper",
+	"texturepack",
+	"mascotwrapper",
+	"text",
+	"skeletoncontext", // End of KS:S2
 	"max"
 };
 
@@ -1279,7 +1290,7 @@ static int32_t GetAssetIDFromType(char* type) {
 
 	do {
 		strcpy(iVar5, nutsNBolts_AssetArray[iVar4]);
-		if (strcmp(type, iVar5) == 0) {
+		if (strncmp(type, iVar5, strlen(iVar5) - 1) == 0) {
 			return iVar4;
 		}
 		iVar4 = iVar4 + 1;
@@ -1296,12 +1307,12 @@ static int32_t GetAssetIDFromType_KinectSports(char* type) {
 
 	do {
 		strcpy(iVar5, kinectSports_AssetArray[iVar4]);
-		if (strcmp(type, iVar5) == 0) {
+		if (strncmp(type, iVar5, strlen(iVar5) - 1) == 0) {
 			return iVar4;
 		}
 		iVar4 = iVar4 + 1;
-		if (iVar4 >= 0x7A) {
-			return 0x7A;
+		if (iVar4 >= 133) {
+			return 133;
 		}
 	} while (true);
 }
@@ -1318,7 +1329,7 @@ static int32_t GetAssetIDFromType_TroubleInParadise(char* type) {
 			return iVar4;
 		}
 		iVar4 = iVar4 + 1;
-		if (iVar4 > 0x47) {
+		if (iVar4 >= 0x48) {
 			return 0x48;
 		}
 	} while (true);

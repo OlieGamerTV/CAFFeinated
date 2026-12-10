@@ -388,6 +388,20 @@ public:
 		return 0;
 	}
 
+	int32_t GetSectIdFromName(const char* symbol) {
+		for (int32_t i = 0; i < header.numSectionTypes; i++) {
+			char* label = sectionTable.sectionLabels[i].label;
+
+			if (strcmp(label, symbol) == 0) {
+				PrintMessageF("Target section symbol %s was found at index %d.\n", ErrorType_Warn, symbol, i);
+				return i;
+			}
+		}
+
+		PrintMessageF("Target section symbol %s was not found in the bundle\n", ErrorType_Warn, symbol);
+		return -1;
+	}
+
 
 	int32_t getFileIdxFromSymbol(const char* symbol) {
 		if (sectionTable.fileLabelTable.fileLabels.size() == 0) {
@@ -753,7 +767,7 @@ public:
 	char* getSectionData(int32_t section);
 
 	// Allocates and returns the target file data.
-	char* getFileData(char* fileName, int32_t fileInfoIdx);
+	char* getFileData(int32_t fileInfoIdx);
 
 	size_t getTotalSizeOfBundle() {
 		size_t totalSize = header.headerSize;
@@ -839,7 +853,7 @@ public:
 	char* getSectionData(int32_t section);
 
 	// Allocates and returns the target file data.
-	char* getFileData(char* fileName, int32_t fileInfoIdx);
+	char* getFileData(int32_t fileInfoIdx);
 
 	size_t getTotalSizeOfBundle() {
 		size_t totalSize = header.headerSize;

@@ -191,6 +191,10 @@ bool StreamBundle::readStreamBunfleFileEntries() {
 				bundleFiles[i].bundleFile.ReadBundleFile(bundleData);
 			}
 			else {
+				char head[0x10];
+				memset(head, 0, 0x10);
+				strncpy(head, fileData + fileEntries[i].startOffset, 0x10);
+				printf("File %d %s\n", i, head);
 				bundleFiles[i].entryType = ENTRY_NONE;
 			}
 

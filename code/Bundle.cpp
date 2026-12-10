@@ -461,47 +461,59 @@ char* BundleV40::getFileData(int32_t fileInfoIdx) {
 		return NULL;
 	}
 
-	int32_t sectionOffset = getOffsetOfSection(sectionTable.fileInfos[fileInfoIdx].sectionType - 1);
-
-	int32_t totalOffsetToDataSect = header.headerSize + header.sectTable.size + header.relocTable.size;
-
-	//Initialize our new section.
-	char* sect = (char*)malloc(sectionTable.fileInfos[fileInfoIdx].size);
-	if (sect == nullptr) {
-		throw("Memory Allocation Error for the section.");
-		return NULL;
+	if (fileInfoIdx < 0 || fileInfoIdx >= header.numSections) {
+		PrintMessageF("fileInfoIdx is out of range. Value is %d.", ErrorType_Warn, fileInfoIdx);
+		return nullptr;
 	}
 
-	memset(sect, 0, sectionTable.fileInfos[fileInfoIdx].size);
+	try {
+		int32_t sectionOffset = getOffsetOfSection(sectionTable.fileInfos[fileInfoIdx].sectionType - 1);
 
-	printf("Bundle::getFileData() - Allocating file info %d in section %s of size %d.\n", fileInfoIdx, sectionTable.sectionLabels[sectionTable.fileInfos[fileInfoIdx].sectionType - 1].label, sectionTable.fileInfos[fileInfoIdx].size);
+		int32_t totalOffsetToDataSect = header.headerSize + header.sectTable.size + header.relocTable.size;
 
-	// Just do this in a completely different way
-	if (header.compression) {
-		totalOffsetToDataSect = header.headerSize + header.sectTable.compressedSize + header.relocTable.compressedSize;
-
-		size_t sectCompedSize = getCompressedSizeofSection(sectionTable.fileInfos[fileInfoIdx].sectionType - 1);
-		size_t sectUncompedSize = getUncompressedSizeofSection(sectionTable.fileInfos[fileInfoIdx].sectionType - 1);
-		char* data = (char*)malloc(sectCompedSize);
-		if (data == nullptr) {
-			throw("Memory Allocation Error for the compression code with the compressed memory.");
+		//Initialize our new section.
+		char* sect = (char*)malloc(sectionTable.fileInfos[fileInfoIdx].size);
+		if (sect == nullptr) {
+			throw("Memory Allocation Error for the section.");
 			return NULL;
 		}
 
-		memcpy_s(data, sectCompedSize, bundleData + totalOffsetToDataSect + sectionOffset, sectCompedSize);
+		memset(sect, 0, sectionTable.fileInfos[fileInfoIdx].size);
 
-		char* outputData = InflateData(data, 6, sectCompedSize, sectUncompedSize);
+		printf("Bundle::getFileData() - Allocating file info %d in section %s of size %d.\n", fileInfoIdx, sectionTable.sectionLabels[sectionTable.fileInfos[fileInfoIdx].sectionType - 1].label, sectionTable.fileInfos[fileInfoIdx].size);
 
-		memcpy_s(sect, sectionTable.fileInfos[fileInfoIdx].size, outputData + sectionTable.fileInfos[fileInfoIdx].start, sectionTable.fileInfos[fileInfoIdx].size);
+		// Just do this in a completely different way
+		if (header.compression) {
+			totalOffsetToDataSect = header.headerSize + header.sectTable.compressedSize + header.relocTable.compressedSize;
+
+			size_t sectCompedSize = getCompressedSizeofSection(sectionTable.fileInfos[fileInfoIdx].sectionType - 1);
+			size_t sectUncompedSize = getUncompressedSizeofSection(sectionTable.fileInfos[fileInfoIdx].sectionType - 1);
+			char* data = (char*)malloc(sectCompedSize);
+			if (data == nullptr) {
+				throw("Memory Allocation Error for the compression code with the compressed memory.");
+				return NULL;
+			}
+
+			memcpy_s(data, sectCompedSize, bundleData + totalOffsetToDataSect + sectionOffset, sectCompedSize);
+
+			char* outputData = InflateData(data, 6, sectCompedSize, sectUncompedSize);
+
+			memcpy_s(sect, sectionTable.fileInfos[fileInfoIdx].size, outputData + sectionTable.fileInfos[fileInfoIdx].start, sectionTable.fileInfos[fileInfoIdx].size);
+
+			return sect;
+		}
+
+		memcpy_s(sect, sectionTable.fileInfos[fileInfoIdx].size, (bundleData + totalOffsetToDataSect + sectionOffset + sectionTable.fileInfos[fileInfoIdx].start), sectionTable.fileInfos[fileInfoIdx].size);
+
+		printf("Bundle::getFileData() - File Data for entry %d successfully obtained.\n", fileInfoIdx);
 
 		return sect;
 	}
+	catch (std::exception ex) {
+		PrintMessageF("Error occurred while getting file data. %s", ErrorType_Error, ex.what());
+	}
 
-	memcpy_s(sect, sectionTable.fileInfos[fileInfoIdx].size, (bundleData + totalOffsetToDataSect + sectionOffset + sectionTable.fileInfos[fileInfoIdx].start), sectionTable.fileInfos[fileInfoIdx].size);
-
-	printf("Bundle::getFileData() - File Data for entry %d successfully obtained.\n", fileInfoIdx);
-
-	return sect;
+	return nullptr;
 }
 
 bool BundleV36::readBundleHeaderV0036(char* data) {
@@ -1450,7 +1462,7 @@ char* BundleV31::getSectionData(int32_t section) {
 	return sectData;
 }
 
-char* BundleV31::getFileData(char* fileName, int32_t fileInfoIdx) {
+char* BundleV31::getFileData(int32_t fileInfoIdx) {
 	if (bundleData == nullptr) {
 		printf("Error occured while trying to open the file.\n");
 		return NULL;
@@ -1684,7 +1696,7 @@ char* BundleV26::getSectionData(int32_t section) {
 	return sectData;
 }
 
-char* BundleV26::getFileData(char* fileName, int32_t fileInfoIdx) {
+char* BundleV26::getFileData(int32_t fileInfoIdx) {
 	if (bundleData == nullptr) {
 		printf("Error occured while trying to open the file.\n");
 		return NULL;

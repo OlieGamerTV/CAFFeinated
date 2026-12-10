@@ -12,6 +12,8 @@ void KameoDBFile::ReadDatabaseFile(char* data, char byteswap) {
 	header.ReadDatabaseHeader(data, byteswap);
 
 	fileTable.ReadDatabaseFileTable(data, header.fileTableOffset, byteswap);
+
+	isLoaded = true;
 }
 
 void KameoDBHeader::ReadDatabaseHeader(char* data, char byteswap) {
